@@ -81,6 +81,18 @@ export function applySeo({
   upsertLink('alternate', 'ko', alternates.ko);
   upsertLink('alternate', 'en', alternates.en);
   upsertLink('alternate', 'x-default', alternates.ko);
+  const llmsLink = document.head.querySelector<HTMLLinkElement>('link[rel="alternate"][type="text/plain"]') ?? document.createElement('link');
+  llmsLink.rel = 'alternate';
+  llmsLink.type = 'text/plain';
+  llmsLink.title = 'AI-readable profile';
+  llmsLink.href = `${SITE_URL}/llms.txt`;
+  if (!llmsLink.parentElement) document.head.appendChild(llmsLink);
+  const sitemapLink = document.head.querySelector<HTMLLinkElement>('link[rel="sitemap"]') ?? document.createElement('link');
+  sitemapLink.rel = 'sitemap';
+  sitemapLink.type = 'application/xml';
+  sitemapLink.title = 'XML sitemap';
+  sitemapLink.href = `${SITE_URL}/sitemap.xml`;
+  if (!sitemapLink.parentElement) document.head.appendChild(sitemapLink);
 
   const id = 'bbbb-jsonld';
   document.getElementById('bbbb-structured-data')?.remove();

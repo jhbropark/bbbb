@@ -79,6 +79,8 @@ function headTags({ title, description, path, lang, type = 'website', image = '/
 <link rel="alternate" hreflang="ko" href="${SITE}${koPath}" />
 <link rel="alternate" hreflang="en" href="${SITE}${enPath}" />
 <link rel="alternate" hreflang="x-default" href="${SITE}${koPath}" />
+<link rel="alternate" type="text/plain" href="${SITE}/llms.txt" title="AI-readable profile" />
+<link rel="sitemap" type="application/xml" href="${SITE}/sitemap.xml" title="XML sitemap" />
 <meta property="og:type" content="${type}" />
 <meta property="og:site_name" content="${esc(brand.full)}" />
 <meta property="og:locale" content="${lang === 'ko' ? 'ko_KR' : 'en_US'}" />
