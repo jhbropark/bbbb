@@ -36,7 +36,7 @@ async function verifyTurnstile(token, ip) {
   return result.success === true;
 }
 
-module.exports = async function handler(req, res) {
+export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'method_not_allowed' });
   const origin = String(req.headers.origin || '');
   if (origin && origin !== 'https://bbbb.beauty') return send(res, 403, { ok: false, error: 'origin_not_allowed' });
