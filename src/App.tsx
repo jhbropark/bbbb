@@ -4,7 +4,7 @@ import Home from './pages/Home';
 import WorkDetail from './pages/WorkDetail';
 import NotFound from './pages/NotFound';
 import Faq from './pages/Faq';
-import { trackEvent, trackPageView } from './analytics';
+import { getAnalyticsConsent, initAnalytics, setAnalyticsConsent, trackEvent, trackPageView } from './analytics';
 
 /** Reset scroll to top on every route change (detail pages start at the top). */
 function ScrollToTop() {
@@ -20,14 +20,59 @@ function LegacyWorkRedirect() {
   return <Navigate to={`/ko${pathname}/`} replace />;
 }
 
+function AnalyticsConsentBanner() {
+  const [consent, setConsent] = useState(getAnalyticsConsent());
+
+  useEffect(() => {
+    const onConsent = () => setConsent(getAnalyticsConsent());
+    window.addEventListener('bbbb-analytics-consent', onConsent);
+    return () => window.removeEventListener('bbbb-analytics-consent', onConsent);
+  }, []);
+
+  if (consent !== 'unset') return null;
+
+  const allow = () => {
+    setAnalyticsConsent('granted');
+    initAnalytics();
+  };
+  const deny = () => setAnalyticsConsent('denied');
+
+  return (
+    <aside
+      aria-label="Analytics consent"
+      style={{
+        position: 'fixed', bottom: 16, left: 16, right: 16, zIndex: 1000,
+        display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'space-between',
+        padding: '14px 16px', background: '#101820', color: '#fff', borderRadius: 12,
+        boxShadow: '0 8px 30px rgba(0,0,0,.18)', fontSize: 13,
+      }}
+    >
+      <span>사이트 이용 통계를 위해 익명화된 방문·클릭 데이터를 사용합니다. 거부해도 사이트 이용에는 영향이 없습니다.</span>
+      <span style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
+        <button type="button" onClick={deny} style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #8b98a4', background: 'transparent', color: '#fff' }}>거부</button>
+        <button type="button" onClick={allow} style={{ padding: '8px 10px', borderRadius: 8, border: 0, background: '#fff', color: '#101820', fontWeight: 700 }}>허용</button>
+      </span>
+    </aside>
+  );
+}
+
 function AnalyticsTracker() {
   const location = useLocation();
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
+    const report = () => {
+      initAnalytics();
       trackPageView(`${location.pathname}${location.search}`, document.title);
-    }, 80);
-    return () => window.clearTimeout(timer);
+    };
+    const timer = window.setTimeout(report, 80);
+    const onConsent = (event: Event) => {
+      if ((event as CustomEvent<string>).detail === 'granted') report();
+    };
+    window.addEventListener('bbbb-analytics-consent', onConsent);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('bbbb-analytics-consent', onConsent);
+    };
   }, [location.pathname, location.search]);
 
   useEffect(() => {
@@ -53,6 +98,7 @@ export default function App() {
     <>
       <ScrollToTop />
       <AnalyticsTracker />
+      <AnalyticsConsentBanner />
       <Routes>
         <Route path="/" element={<Navigate to="/ko/" replace />} />
         <Route path="/ko" element={<Home />} />
