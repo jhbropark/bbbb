@@ -1,4 +1,4 @@
-import { useRef, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useReveal } from '../hooks/useReveal';
 import { brand } from '../data/brand';
@@ -12,36 +12,41 @@ export function Contact({ reduced }: { reduced: boolean }) {
   useReveal(ref, !reduced);
   const headline = ui.contact.headline[lang];
   const ko = lang === 'ko';
+  const startedAtRef = useRef(Date.now());
+  const [submitState, setSubmitState] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const get = (name: string) => String(data.get(name) || '-').trim() || '-';
+    if (submitState === 'sending') return;
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const get = (name: string) => String(data.get(name) || '').trim();
     const leadId = createLeadId();
-    const subject = `[bbbb 프로젝트 문의][${leadId}] ${get('organization')} · ${get('product')}`;
-    const body = [
-      `리드 ID: ${leadId}`,
-      `회사/기관: ${get('organization')}`,
-      `담당자: ${get('name')}`,
-      `회신 이메일: ${get('email')}`,
-      `치료·제품 분야: ${get('product')}`,
-      `필요한 결과물: ${get('deliverable')}`,
-      `사용 채널: ${get('channel')}`,
-      `희망 일정: ${get('timeline')}`,
-      `예산 범위: ${get('budget')}`,
-      `의료 검수: ${get('review')}`,
-      '',
-      '프로젝트 설명',
-      get('message'),
-    ].join('\n');
-    trackEvent('generate_lead', {
+    const query = new URLSearchParams(window.location.search);
+    const payload = {
       lead_id: leadId,
-      language: lang,
-      deliverable: get('deliverable'),
-      budget_range: get('budget'),
-      review_plan: get('review'),
-    });
-    window.location.href = `mailto:${brand.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      form_started_at: startedAtRef.current,
+      organization: get('organization'), name: get('name'), email: get('email'),
+      product: get('product'), deliverable: get('deliverable'), channel: get('channel'),
+      timeline: get('timeline'), budget: get('budget'), review: get('review'),
+      message: get('message'), website: get('website'), language: lang,
+      landing_page: window.location.href, referrer: document.referrer,
+      utm_source: query.get('utm_source') || '', utm_medium: query.get('utm_medium') || '',
+      utm_campaign: query.get('utm_campaign') || '',
+    };
+    trackEvent('lead_intent', { lead_id: leadId, language: lang, deliverable: payload.deliverable, budget_range: payload.budget, review_plan: payload.review });
+    setSubmitState('sending');
+    try {
+      const response = await fetch('/api/brief', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
+      if (!response.ok) throw new Error('brief_submit_failed');
+      trackEvent('generate_lead', { lead_id: leadId, language: lang, deliverable: payload.deliverable, budget_range: payload.budget, review_plan: payload.review, submission_status: 'accepted' });
+      setSubmitState('success');
+      form.reset();
+      startedAtRef.current = Date.now();
+    } catch {
+      trackEvent('generate_lead', { lead_id: leadId, language: lang, submission_status: 'error' });
+      setSubmitState('error');
+    }
   };
 
   return (
@@ -124,9 +129,15 @@ export function Contact({ reduced }: { reduced: boolean }) {
               <textarea name="message" rows={5} placeholder={ko ? '전달해야 할 핵심 내용과 참고 링크를 적어주세요.' : 'Share the key message and any reference links.'} required />
             </label>
           </div>
+          <label aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
+            <span>Website</span>
+            <input name="website" tabIndex={-1} autoComplete="off" />
+          </label>
           <p className="brief-note">{t(ui.contact.note)}</p>
-          <button className="btn btn-solid brief-submit" type="submit" data-cursor="Send">
-            <span>{t(ui.contact.submit)}</span>
+          {submitState === 'success' && <p role="status" aria-live="polite" className="brief-note">{ko ? '문의가 접수되었습니다. 1영업일 내 회신드리겠습니다.' : 'Your brief was received. We will reply within one business day.'}</p>}
+          {submitState === 'error' && <p role="alert" className="brief-note">{ko ? '접수에 실패했습니다. 잠시 후 다시 시도하거나 직접 이메일을 보내주세요.' : 'Submission failed. Please retry or email us directly.'}</p>}
+          <button className="btn btn-solid brief-submit" type="submit" data-cursor="Send" disabled={submitState === 'sending'}>
+            <span>{submitState === 'sending' ? (ko ? '전송 중…' : 'Sending…') : t(ui.contact.submit)}</span>
             <ArrowRight className="btn-ico" size={18} strokeWidth={2} />
           </button>
         </form>
