@@ -175,8 +175,8 @@ export const ui = {
     submit: { ko: '이메일 브리프 보내기', en: 'Send Email Brief' } as L,
     direct: { ko: '직접 이메일', en: 'Email directly' } as L,
     note: {
-      ko: '제출하면 작성한 내용이 담긴 이메일 앱이 열립니다. 전송 전 내용을 확인할 수 있습니다.',
-      en: 'Submitting opens your email app with the brief filled in. You can review it before sending.',
+      ko: '제출하면 서버에서 프로젝트 브리프를 안전하게 접수합니다. 보통 1영업일 내 회신합니다.',
+      en: 'Submitting securely sends the project brief to our intake system. We usually reply within one business day.',
     } as L,
   },
   detail: {
