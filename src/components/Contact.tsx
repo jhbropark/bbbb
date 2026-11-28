@@ -4,7 +4,7 @@ import { useReveal } from '../hooks/useReveal';
 import { brand } from '../data/brand';
 import { useLang } from '../i18n/lang';
 import { ui } from '../i18n/ui';
-import { trackEvent } from '../analytics';
+import { createLeadId, trackEvent } from '../analytics';
 
 export function Contact({ reduced }: { reduced: boolean }) {
   const { lang, t } = useLang();
@@ -17,8 +17,10 @@ export function Contact({ reduced }: { reduced: boolean }) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const get = (name: string) => String(data.get(name) || '-').trim() || '-';
-    const subject = `[bbbb 프로젝트 문의] ${get('organization')} · ${get('product')}`;
+    const leadId = createLeadId();
+    const subject = `[bbbb 프로젝트 문의][${leadId}] ${get('organization')} · ${get('product')}`;
     const body = [
+      `리드 ID: ${leadId}`,
       `회사/기관: ${get('organization')}`,
       `담당자: ${get('name')}`,
       `회신 이메일: ${get('email')}`,
@@ -32,7 +34,8 @@ export function Contact({ reduced }: { reduced: boolean }) {
       '프로젝트 설명',
       get('message'),
     ].join('\n');
-    trackEvent('project_brief_prepare', {
+    trackEvent('generate_lead', {
+      lead_id: leadId,
       language: lang,
       deliverable: get('deliverable'),
       budget_range: get('budget'),
