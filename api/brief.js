@@ -75,7 +75,7 @@ module.exports = async function handler(req, res) {
     return send(res, 403, { ok: false, error: 'turnstile_failed' });
   }
 
-  const crmUrl = String(process.env.BBBB_CRM_URL || '').replace(/\\/$/, '');
+  const crmUrl = String(process.env.BBBB_CRM_URL || '').replace(/\/$/, '');
   const ingestToken = String(process.env.BBBB_CRM_INGEST_TOKEN || '');
   if (!crmUrl || !ingestToken) return send(res, 503, { ok: false, error: 'crm_not_configured' });
 
