@@ -68,6 +68,8 @@ export default async function handler(req, res) {
   const review = text(data.review, 160);
   const message = text(data.message, 4000);
   const language = data.language === 'en' ? 'en' : 'ko';
+  const qaDryRun = data.qa === true || data.qa === 'true';
+  const dryRun = qaDryRun && (data.dry_run === true || data.dry_run === 'true');
   if (!leadId || !organization || !contactName || !replyEmail || !product || !deliverable || !message) {
     return send(res, 400, { ok: false, error: 'required_fields' });
   }
@@ -88,9 +90,9 @@ export default async function handler(req, res) {
       channel, timeline, budget, review, message,
       landing_page: text(data.landing_page, 500), referrer: text(data.referrer, 500),
       utm_source: text(data.utm_source, 120), utm_medium: text(data.utm_medium, 120),
-      utm_campaign: text(data.utm_campaign, 160),
+      utm_campaign: text(data.utm_campaign, 160), dry_run: dryRun,
     }),
   });
   if (!crmResponse.ok) return send(res, 502, { ok: false, error: 'crm_relay_failed' });
-  return send(res, 201, { ok: true, lead_id: leadId, status: 'stored' });
+  return send(res, dryRun ? 200 : 201, { ok: true, lead_id: leadId, status: dryRun ? 'dry_run' : 'stored', dry_run: dryRun });
 };
