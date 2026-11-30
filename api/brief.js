@@ -71,7 +71,6 @@ export default async function handler(req, res) {
   const qaDryRun = data.qa === true || data.qa === 'true';
   const dryRun = qaDryRun && (data.dry_run === true || data.dry_run === 'true');
   if (!leadId || !organization || !contactName || !replyEmail || !product || !deliverable || !message) {
-    if (qaDryRun) return send(res, 400, { ok: false, error: 'required_fields', checks: { lead_id: Boolean(leadId), organization: Boolean(organization), contact_name: Boolean(contactName), email: Boolean(replyEmail), product: Boolean(product), deliverable: Boolean(deliverable), message: Boolean(message) } });
     return send(res, 400, { ok: false, error: 'required_fields' });
   }
   if (!(await verifyTurnstile(text(data.turnstile_token, 4096), ip))) {
