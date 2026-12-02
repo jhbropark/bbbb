@@ -106,11 +106,13 @@ export function trackPageView(path: string, title: string) {
   window.gtag('event', 'page_view', {
     page_path: cleanPath,
     page_location: location.origin + cleanPath,
+    site: 'bbbb.beauty',
+    tracking_domain: location.hostname,
     page_title: title.slice(0, 160),
   });
 }
 
 export function trackEvent(name: string, params: Record<string, string | number | boolean> = {}) {
   if (getAnalyticsConsent() !== 'granted') return;
-  window.gtag?.('event', name, sanitizeParams(params));
+  window.gtag?.('event', name, sanitizeParams({ ...params, site: 'bbbb.beauty', tracking_domain: location.hostname }));
 }
