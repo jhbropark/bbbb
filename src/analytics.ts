@@ -116,3 +116,27 @@ export function trackEvent(name: string, params: Record<string, string | number 
   if (getAnalyticsConsent() !== 'granted') return;
   window.gtag?.('event', name, sanitizeParams({ ...params, site: 'bbbb.beauty', tracking_domain: location.hostname }));
 }
+
+// Consent-gated measurement health signal. No PII or full query string.
+function emitTrackingHealthPing() {
+  if (getAnalyticsConsent() !== 'granted' || !window.gtag) return;
+  try {
+    const key = 'bbbb-tracking-health-ping-v1';
+    if (window.sessionStorage.getItem(key)) return;
+    window.sessionStorage.setItem(key, '1');
+    trackEvent('tracking_health_ping', {
+      tracking_ready: 'ga4_loaded',
+      consent_state: 'granted',
+      page_path: location.pathname,
+    });
+  } catch {
+    // Measurement must never block rendering.
+  }
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('bbbb-analytics-consent', (event) => {
+    if ((event as CustomEvent).detail === 'granted') setTimeout(emitTrackingHealthPing, 0);
+  });
+  setTimeout(emitTrackingHealthPing, 1000);
+}
