@@ -1,4 +1,6 @@
-export const GA_MEASUREMENT_ID = 'G-NG0NE51F3T';
+const configuredMeasurementId = import.meta.env.VITE_GA_MEASUREMENT_ID?.trim();
+export const GA_MEASUREMENT_ID = configuredMeasurementId || 'G-NG0NE51F3T';
+export const ANALYTICS_CONFIG_SOURCE = configuredMeasurementId ? 'env' : 'fallback';
 export const ANALYTICS_CONSENT_KEY = 'bbbb_privacy_consent_v1';
 
 type ConsentState = 'granted' | 'denied' | 'unset';
@@ -20,6 +22,9 @@ const aiReferrers: Record<string, string> = {
   'you.com': 'you',
 };
 
+let analyticsReady = false;
+let analyticsScriptLoaded = false;
+
 export function getAnalyticsConsent(): ConsentState {
   if (typeof window === 'undefined') return 'unset';
   const value = window.localStorage.getItem(ANALYTICS_CONSENT_KEY);
@@ -34,7 +39,7 @@ export function setAnalyticsConsent(value: Exclude<ConsentState, 'unset'>) {
 
 function sanitizeValue(value: string | number | boolean): string | number | boolean {
   if (typeof value !== 'string') return value;
-  const compact = value.replace(/[\\r\\n]+/g, ' ').trim();
+  const compact = value.replace(/[\r\n]+/g, ' ').trim();
   return compact.length > 160 ? compact.slice(0, 160) : compact;
 }
 
@@ -61,18 +66,32 @@ export function initAnalytics() {
     typeof window === 'undefined' ||
     import.meta.env.DEV ||
     getAnalyticsConsent() !== 'granted' ||
-    document.querySelector('script[data-ga4="' + GA_MEASUREMENT_ID + '"]')
+    analyticsReady
   ) return;
 
+  analyticsReady = true;
   window.dataLayer = window.dataLayer || [];
   window.gtag = function (...args: unknown[]) {
     window.dataLayer.push(args);
   };
 
+  const existingScript = document.querySelector<HTMLScriptElement>(
+    'script[data-ga4="' + GA_MEASUREMENT_ID + '"]',
+  );
+  if (existingScript) {
+    analyticsScriptLoaded = true;
+    emitTrackingHealthPing();
+    return;
+  }
+
   const script = document.createElement('script');
   script.async = true;
   script.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_MEASUREMENT_ID;
   script.dataset.ga4 = GA_MEASUREMENT_ID;
+  script.addEventListener('load', () => {
+    analyticsScriptLoaded = true;
+    emitTrackingHealthPing();
+  }, { once: true });
   document.head.appendChild(script);
 
   window.gtag('js', new Date());
@@ -84,7 +103,7 @@ export function initAnalytics() {
   });
 
   try {
-    const referrer = document.referrer ? new URL(document.referrer).hostname.replace(/^www\\./, '') : '';
+    const referrer = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : '';
     const source = aiReferrers[referrer];
     if (source && sessionStorage.getItem('bbbb-ai-referral') !== source) {
       sessionStorage.setItem('bbbb-ai-referral', source);
@@ -119,7 +138,7 @@ export function trackEvent(name: string, params: Record<string, string | number 
 
 // Consent-gated measurement health signal. No PII or full query string.
 function emitTrackingHealthPing() {
-  if (getAnalyticsConsent() !== 'granted' || !window.gtag) return;
+  if (!analyticsScriptLoaded || getAnalyticsConsent() !== 'granted' || !window.gtag) return;
   try {
     const key = 'bbbb-tracking-health-ping-v1';
     if (window.sessionStorage.getItem(key)) return;
@@ -127,6 +146,7 @@ function emitTrackingHealthPing() {
     trackEvent('tracking_health_ping', {
       tracking_ready: 'ga4_loaded',
       consent_state: 'granted',
+      config_source: ANALYTICS_CONFIG_SOURCE,
       page_path: location.pathname,
     });
   } catch {
@@ -136,7 +156,9 @@ function emitTrackingHealthPing() {
 
 if (typeof window !== 'undefined') {
   window.addEventListener('bbbb-analytics-consent', (event) => {
-    if ((event as CustomEvent).detail === 'granted') setTimeout(emitTrackingHealthPing, 0);
+    if ((event as CustomEvent).detail === 'granted') {
+      initAnalytics();
+      setTimeout(emitTrackingHealthPing, 0);
+    }
   });
-  setTimeout(emitTrackingHealthPing, 1000);
 }
