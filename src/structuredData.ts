@@ -140,14 +140,14 @@ export function faqStructuredData(lang: Lang, title: string, description: string
   };
 }
 
-export function projectStructuredData(project: Project, lang: Lang) {
+export function projectFaqItems(project: Project, lang: Lang) {\n  const evidence = projectEvidence(project);\n  const sources = projectSourceLinks(project);\n  return [\n    {\n      question: lang === 'ko' ? '이 프로젝트는 무엇을 보여주나요?' : 'What does this project explain?',\n      answer: text(project.intent, lang),\n    },\n    {\n      question: lang === 'ko' ? '어떤 과학적 출처를 사용했나요?' : 'Which scientific sources were used?',\n      answer: text(project.detail.structure.note, lang) + ' ' + sources.map((source) => source.name).join(', ') + '.',\n    },\n    {\n      question: lang === 'ko' ? '검수와 납품 범위는 어떻게 정했나요?' : 'How were review and deliverables defined?',\n      answer: text(evidence.scope, lang) + ' ' + text(evidence.review, lang) + ' ' + text(evidence.deliverables, lang),\n    },\n  ];\n}\n\nexport function projectStructuredData(project: Project, lang: Lang) {
   const route = `/${lang}/work/${project.slug}/`;
   const url = `${SITE_URL}${route}`;
   const evidence = projectEvidence(project);
   const video = projectVideoMetadata(project);
   const sources = projectSourceLinks(project);
   const description = text(project.intent, lang);
-  const title = `${project.title} — ${brand.full}`;
+  const title = `${project.title} — ${brand.full}`;\n  const faq = projectFaqItems(project, lang);
 
   return {
     '@context': 'https://schema.org',
@@ -237,3 +237,4 @@ export function entitySummary() {
     lastModified: CONTENT_LAST_MODIFIED,
   };
 }
+
