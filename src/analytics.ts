@@ -25,6 +25,33 @@ const aiReferrers: Record<string, string> = {
 let analyticsReady = false;
 let analyticsScriptLoaded = false;
 
+const CAMPAIGN_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'] as const;
+
+export function getCampaignParams(): Record<string, string> {
+  if (typeof window === 'undefined') return {};
+  const result: Record<string, string> = {};
+  const params = new URL(window.location.href).searchParams;
+  for (const key of CAMPAIGN_KEYS) {
+    const value = params.get(key)?.trim() || '';
+    if (value && /^[a-zA-Z0-9_-]{1,80}$/.test(value)) result[key] = value;
+  }
+  return result;
+}
+
+function trackCampaignLanding() {
+  if (getAnalyticsConsent() !== 'granted' || !window.gtag) return;
+  try {
+    const key = 'bbbb-campaign-landing-v1';
+    if (window.sessionStorage.getItem(key)) return;
+    const campaign = getCampaignParams();
+    if (!Object.keys(campaign).length) return;
+    window.sessionStorage.setItem(key, '1');
+    trackEvent('campaign_landing', { ...campaign, landing_path: location.pathname });
+  } catch {
+    // Measurement must never block rendering.
+  }
+}
+
 export function getAnalyticsConsent(): ConsentState {
   if (typeof window === 'undefined') return 'unset';
   const value = window.localStorage.getItem(ANALYTICS_CONSENT_KEY);
@@ -81,6 +108,7 @@ export function initAnalytics() {
   if (existingScript) {
     analyticsScriptLoaded = true;
     emitTrackingHealthPing();
+    trackCampaignLanding();
     return;
   }
 
@@ -91,6 +119,7 @@ export function initAnalytics() {
   script.addEventListener('load', () => {
     analyticsScriptLoaded = true;
     emitTrackingHealthPing();
+    trackCampaignLanding();
   }, { once: true });
   document.head.appendChild(script);
 
