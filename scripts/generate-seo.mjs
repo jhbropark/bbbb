@@ -190,7 +190,7 @@ for (const lang of ['ko', 'en']) {
 }
 await writeFile(join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((path) => `  <url><loc>${SITE}${path}</loc><lastmod>${CONTENT_LAST_MODIFIED}</lastmod><changefreq>${path.includes('/work/') ? 'monthly' : 'weekly'}</changefreq><priority>${path === '/ko/' ? '1.0' : path.includes('/faq/') ? '0.8' : '0.7'}</priority></url>`).join('\n')}
+${urls.map((path) => `  <url><loc>${SITE}${path}</loc><changefreq>${path.includes('/work/') ? 'monthly' : 'weekly'}</changefreq><priority>${path === '/ko/' ? '1.0' : path.includes('/faq/') ? '0.8' : '0.7'}</priority></url>`).join('\n')}
 </urlset>\n`);
 
 await writeFile(join(DIST, 'robots.txt'), `User-agent: *
@@ -239,7 +239,6 @@ Full entity and project context: ${SITE}/llms-full.txt
 
 await writeFile(join(DIST, 'llms-full.txt'), `# ${brand.full} — Full Entity and Content Context
 
-Last modified: ${CONTENT_LAST_MODIFIED}
 Canonical URL: ${SITE}/
 Location: Seoul, Republic of Korea
 Languages: Korean and English
