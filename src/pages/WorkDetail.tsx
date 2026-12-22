@@ -15,7 +15,7 @@ import { LangToggle } from '../components/LangToggle';
 import { useLang } from '../i18n/lang';
 import { ui } from '../i18n/ui';
 import { applySeo } from '../seo';
-import { projectStructuredData } from '../structuredData';
+import { projectStructuredData, projectFaqItems, projectPageTitle } from '../structuredData';
 import NotFound from './NotFound';
 
 function LazyDetailVideo({
@@ -82,7 +82,7 @@ export default function WorkDetail() {
     const description = t(project.intent);
     const route = `/${lang}/work/${project.slug}/`;
     applySeo({
-      title: `${project.title} — ${brand.full}`,
+      title: projectPageTitle(project, lang),
       description,
       path: route,
       lang,
@@ -201,6 +201,16 @@ export default function WorkDetail() {
                   </li>
                 ))}
               </ol>
+            </section>
+
+            <section className="detail-block" id="faq">
+              <h2 className="detail-h2">{lang === 'ko' ? '작품 관련 질문' : 'Project FAQ'}</h2>
+              {projectFaqItems(p, lang).map(({ question, answer }) => (
+                <details className="faq-item" key={question}>
+                  <summary>{question}</summary>
+                  <p className="detail-lead">{answer}</p>
+                </details>
+              ))}
             </section>
           </div>
 

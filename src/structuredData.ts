@@ -140,6 +140,10 @@ export function faqStructuredData(lang: Lang, title: string, description: string
         };
 }
 
+export function projectPageTitle(project: Project, lang: Lang) {
+    return `${project.title} · ${text(project.category, lang)} — ${brand.full}`;
+}
+
 export function projectFaqItems(project: Project, lang: Lang) {
     const evidence = projectEvidence(project);
     const sources = projectSourceLinks(project);
@@ -166,7 +170,7 @@ export function projectStructuredData(project: Project, lang: Lang) {
     const video = projectVideoMetadata(project);
     const sources = projectSourceLinks(project);
     const description = text(project.intent, lang);
-    const title = `${project.title} — ${brand.full}`;
+    const title = projectPageTitle(project, lang);
     const faq = projectFaqItems(project, lang);
 
   return {
