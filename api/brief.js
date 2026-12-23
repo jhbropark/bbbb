@@ -14,6 +14,19 @@ function text(value, max = 500) {
   return String(value || '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, max);
 }
 
+function safeId(value, prefix) {
+  const result = text(value, 120);
+  return result && /^[a-zA-Z0-9_-]{8,120}$/.test(result) ? result : prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+function safePath(value) {
+  try { return new URL(String(value || ''), 'https://bbbb.beauty').pathname || '/'; } catch { return '/'; }
+}
+
+function safeOrigin(value) {
+  try { return new URL(String(value || '')).origin; } catch { return ''; }
+}
+
 function email(value) {
   const result = text(value, 254).toLowerCase();
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(result) ? result : '';
@@ -56,7 +69,9 @@ export default async function handler(req, res) {
   const started = Number(data.form_started_at || 0);
   if (!started || now - started < 2500) return send(res, 400, { ok: false, error: 'too_fast' });
 
-  const leadId = text(data.lead_id, 80);
+  const leadId = safeId(data.lead_id, 'bbbb_lead_');
+  const eventId = safeId(data.event_id, 'bbbb_evt_');
+  const flowId = safeId(data.flow_id, 'bbbb_flow_');
   const organization = text(data.organization, 160);
   const contactName = text(data.name, 120);
   const replyEmail = email(data.email);
@@ -85,14 +100,15 @@ export default async function handler(req, res) {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-bbbb-ingest-token': ingestToken },
     body: JSON.stringify({
-      lead_id: leadId, source_site: 'bbbb.beauty', language, organization,
+      lead_id: leadId, event_id: eventId, flow_id: flowId, source_site: 'bbbb.beauty', language, organization,
       contact_name: contactName, email: replyEmail, product, deliverable,
       channel, timeline, budget, review, message,
-      landing_page: text(data.landing_page, 500), referrer: text(data.referrer, 500),
+      landing_page: safePath(data.landing_page), referrer: safeOrigin(data.referrer),
       utm_source: text(data.utm_source, 120), utm_medium: text(data.utm_medium, 120),
-      utm_campaign: text(data.utm_campaign, 160), dry_run: dryRun,
+      utm_campaign: text(data.utm_campaign, 160), utm_content: text(data.utm_content, 160),
+      source: qaDryRun ? 'aside-qa' : 'bbbb.beauty', is_qa: qaDryRun, dry_run: dryRun,
     }),
   });
   if (!crmResponse.ok) return send(res, 502, { ok: false, error: 'crm_relay_failed' });
-  return send(res, dryRun ? 200 : 201, { ok: true, lead_id: leadId, status: dryRun ? 'dry_run' : 'stored', dry_run: dryRun });
+  return send(res, dryRun ? 200 : 201, { ok: true, lead_id: leadId, event_id: eventId, flow_id: flowId, status: dryRun ? 'dry_run' : 'stored', crm_lead_accepted: !dryRun, dry_run: dryRun });
 };
