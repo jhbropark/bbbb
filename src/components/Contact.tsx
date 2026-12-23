@@ -6,7 +6,7 @@ import { useReveal } from '../hooks/useReveal';
 import { brand } from '../data/brand';
 import { useLang } from '../i18n/lang';
 import { ui } from '../i18n/ui';
-import { createLeadId, trackEvent } from '../analytics';
+import { createEventId, createLeadId, getCampaignParams, getFlowId, trackEvent } from '../analytics';
 
 export function Contact({ reduced }: { reduced: boolean }) {
   const { lang, t } = useLang();
@@ -21,6 +21,12 @@ export function Contact({ reduced }: { reduced: boolean }) {
     if (requested && services.some(service => service.id === requested)) setSelectedService(requested);
   }, [location.search]);
   const startedAtRef = useRef(Date.now());
+  const formStartedRef = useRef(false);
+  const markFormStart = () => {
+    if (formStartedRef.current) return;
+    formStartedRef.current = true;
+    trackEvent('form_start', { flow_id: getFlowId(), form_name: 'brief' });
+  };
   const [submitState, setSubmitState] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -30,26 +36,32 @@ export function Contact({ reduced }: { reduced: boolean }) {
     const data = new FormData(form);
     const get = (name: string) => String(data.get(name) || '').trim();
     const leadId = createLeadId();
-    const query = new URLSearchParams(window.location.search);
+    const eventId = createEventId();
+    const flowId = getFlowId();
+    const campaign = getCampaignParams();
     const payload = {
       lead_id: leadId,
+      event_id: eventId,
+      flow_id: flowId,
       form_started_at: startedAtRef.current,
       organization: get('organization'), name: get('name'), email: get('email'),
       product: get('product'), deliverable: services.find(service => service.id === get('deliverable'))?.deliverable[lang] || get('deliverable'), channel: get('channel'),
       timeline: get('timeline'), budget: get('budget'), review: get('review'),
       message: get('message'), website: get('website'), language: lang,
-      landing_page: window.location.href, referrer: document.referrer,
-      utm_source: query.get('utm_source') || '', utm_medium: query.get('utm_medium') || '',
-      utm_campaign: query.get('utm_campaign') || '',
+      landing_page: window.location.pathname, referrer: document.referrer ? new URL(document.referrer).origin : '',
+      utm_source: campaign.utm_source || '', utm_medium: campaign.utm_medium || '',
+      utm_campaign: campaign.utm_campaign || '', utm_content: campaign.utm_content || '',
     };
-    trackEvent('lead_intent', { lead_id: leadId, language: lang, deliverable: payload.deliverable, budget_range: payload.budget, review_plan: payload.review });
+    trackEvent('lead_id_issued', { lead_id: leadId, event_id: eventId, flow_id: flowId, issuance_status: 'client_generated' });
+    trackEvent('lead_intent', { lead_id: leadId, event_id: eventId, flow_id: flowId, language: lang, deliverable: payload.deliverable, budget_range: payload.budget, review_plan: payload.review });
     setSubmitState('sending');
     try {
       const response = await fetch('/api/brief', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
       if (!response.ok) throw new Error('brief_submit_failed');
       const accepted = await response.json();
       if (accepted.ok !== true || accepted.status !== 'stored' || accepted.lead_id !== leadId) throw new Error('brief_not_confirmed');
-      trackEvent('generate_lead', { lead_id: leadId, language: lang, deliverable: payload.deliverable, budget_range: payload.budget, review_plan: payload.review, submission_status: 'accepted' });
+      trackEvent('generate_lead', { lead_id: accepted.lead_id, event_id: accepted.event_id || eventId, flow_id: flowId, language: lang, deliverable: payload.deliverable, budget_range: payload.budget, review_plan: payload.review, submission_status: 'accepted' });
+      trackEvent('crm_lead_accepted', { lead_id: accepted.lead_id, event_id: accepted.event_id || eventId, flow_id: flowId, crm_status: accepted.status, submission_status: 'accepted' });
       setSubmitState('success');
       form.reset();
       setSelectedService('');
@@ -81,7 +93,7 @@ export function Contact({ reduced }: { reduced: boolean }) {
           <p className="brief-note">{ko ? '문의만으로 계약이나 비용이 발생하지 않습니다. 민감한 환자 정보·미공개 임상 자료는 이 폼에 입력하지 마세요.' : 'An inquiry does not create a contract or a charge. Do not include patient data or confidential clinical materials in this form.'}</p>
         </div>
 
-        <form className="brief-form" onSubmit={submit} data-reveal>
+        <form className="brief-form" onSubmit={submit} onFocus={markFormStart} data-reveal>
           <p className="brief-note">{ko ? '기본 항목 6개만 적어주셔도 상담을 시작할 수 있습니다.' : 'Six basic fields are enough to start the conversation.'}</p>
           <div className="brief-grid">
             <label>
