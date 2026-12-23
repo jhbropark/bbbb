@@ -172,7 +172,7 @@ export const ui = {
       en: 'Tell us about the therapy or product and what you need. We usually reply within one business day.',
     } as L,
     cta: { ko: '프로젝트 브리프 작성', en: 'Write a Project Brief' } as L,
-    submit: { ko: '이메일 브리프 보내기', en: 'Send Email Brief' } as L,
+    submit: { ko: '프로젝트 문의 보내기', en: 'Send project inquiry' } as L,
     direct: { ko: '직접 이메일', en: 'Email directly' } as L,
     note: {
       ko: '제출하면 서버에서 프로젝트 브리프를 안전하게 접수합니다. 보통 1영업일 내 회신합니다.',

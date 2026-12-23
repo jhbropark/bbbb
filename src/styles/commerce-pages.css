@@ -1,0 +1,166 @@
+/* Medical production pages: evidence-led, open layouts rather than a card kit.
+   Existing Manrope/Inter/Pretendard and shell dimensions remain authoritative. */
+.commerce-page,
+.service-entry {
+  --commerce-white: #ffffff;
+  --commerce-ice: #eef1f5;
+  --commerce-blue: #1f60b0;
+  --commerce-teal: #176c72;
+  --commerce-ink: #0b1420;
+  --commerce-muted: #45525f;
+  --commerce-rule: #c3ccd6;
+  color: var(--commerce-ink);
+  background: var(--commerce-white);
+  overflow-wrap: anywhere;
+}
+.commerce-page > main,
+.commerce-page section,
+.commerce-page article,
+.commerce-page nav,
+.service-entry-inner > * { min-width: 0; }
+.commerce-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-block: 1.25rem;
+  border-bottom: 1px solid var(--commerce-rule);
+  background: var(--commerce-white);
+}
+.commerce-header .hdr-brand { flex-shrink: 0; }
+.commerce-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.5rem; }
+.commerce-nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.9rem; }
+.commerce-nav a[aria-current='page'] { color: var(--commerce-blue); text-decoration: underline; text-underline-offset: 0.4em; }
+.commerce-nav a:hover { color: var(--commerce-teal); }
+.commerce-header .lang-toggle { flex-shrink: 0; }
+.commerce-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 0.32fr); gap: clamp(2rem, 6vw, 7rem); padding-block: clamp(4rem, 8vw, 8rem); }
+.commerce-kicker { color: var(--commerce-teal); font-size: 0.9rem; font-weight: 600; line-height: 1.6; margin: 0 0 1.25rem; }
+.commerce-hero h1 { max-width: 18ch; white-space: pre-line; font-size: clamp(2.4rem, 4.8vw, 5rem); line-height: 1.14; letter-spacing: -0.045em; }
+.commerce-lead { max-width: 66ch; margin-top: 2rem; font-size: clamp(1rem, 1.25vw, 1.2rem); color: var(--commerce-muted); line-height: 1.85; }
+.commerce-hero-note { align-self: end; padding: 0 0 0 1.5rem; border-left: 2px solid var(--commerce-teal); }
+.commerce-note-line { display: block; width: 52px; height: 5px; margin-bottom: 2rem; background: var(--commerce-blue); }
+.commerce-hero-note p { white-space: pre-line; font-family: var(--font-display); font-size: 1.2rem; font-weight: 600; line-height: 1.6; }
+.commerce-hero-note small { display: block; margin-top: 1rem; font-size: 0.86rem; color: var(--commerce-muted); line-height: 1.8; }
+.commerce-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 2rem; }
+.commerce-button { display: inline-flex; justify-content: center; align-items: center; min-height: 48px; max-width: 100%; padding: 0.85rem 1.5rem; border: 1px solid var(--commerce-blue); border-radius: 2px; background: var(--commerce-blue); color: #fff; font-size: 0.95rem; font-weight: 600; line-height: 1.5; text-align: center; }
+.commerce-button:hover { background: var(--commerce-teal); border-color: var(--commerce-teal); }
+.commerce-text-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--commerce-blue); text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 1px; line-height: 1.6; }
+.commerce-text-link:hover { color: var(--commerce-teal); }
+.commerce-page :is(a, button, select, summary):focus-visible,
+.service-entry a:focus-visible { outline: 3px solid var(--commerce-teal); outline-offset: 4px; }
+.commerce-service-index { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; background: var(--commerce-ice); border-block: 1px solid var(--commerce-rule); padding-block: 1rem; }
+.commerce-service-index a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.9rem; }
+.commerce-service-index a:hover,
+.commerce-service-index a[aria-current='page'] { color: var(--commerce-blue); text-decoration: underline; text-underline-offset: 0.3em; }
+.commerce-directory { padding-block: 1rem 3rem; scroll-margin-top: 2rem; }
+.commerce-service { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(2rem, 7vw, 8rem); padding-block: clamp(3rem, 6vw, 6rem); }
+.commerce-service + .commerce-service { border-top: 1px solid var(--commerce-rule); }
+.commerce-service h2 { font-size: clamp(1.9rem, 3.3vw, 3.2rem); line-height: 1.2; }
+.commerce-service-intro > p:not(.commerce-kicker) { margin-top: 1.5rem; color: var(--commerce-muted); max-width: 48ch; line-height: 1.85; }
+.commerce-specification { display: grid; gap: 2rem; }
+.commerce-specification h3 { color: var(--commerce-teal); font-size: 1rem; line-height: 1.5; margin-bottom: 0.75rem; }
+.commerce-specification ul { padding-left: 1.2rem; list-style: disc; }
+.commerce-specification li { padding-left: 0.3rem; margin-bottom: 0.45rem; line-height: 1.8; }
+.commerce-specification li::marker { color: var(--commerce-teal); }
+.commerce-review { background: var(--commerce-ice); padding: 1.5rem; border-left: 2px solid var(--commerce-teal); }
+.commerce-review p { color: var(--commerce-muted); font-size: 0.94rem; line-height: 1.85; }
+.commerce-closing { background: var(--commerce-ice); border-top: 1px solid var(--commerce-rule); }
+.commerce-closing-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; padding-block: clamp(3rem, 6vw, 6rem); }
+.commerce-closing h2,
+.commerce-section h2,
+.commerce-evidence-band h2,
+.service-entry h2 { white-space: pre-line; font-size: clamp(1.9rem, 3.3vw, 3.2rem); line-height: 1.25; letter-spacing: -0.035em; }
+.commerce-closing p { max-width: 60ch; color: var(--commerce-muted); line-height: 1.85; }
+.commerce-closing .commerce-text-link { margin-top: 1rem; }
+.commerce-section { padding-block: clamp(3.5rem, 7vw, 7rem); }
+.commerce-section-heading { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; margin-bottom: 3rem; }
+.commerce-section-heading > p { color: var(--commerce-muted); max-width: 60ch; line-height: 1.85; }
+.commerce-sales-list article { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 2rem; padding-block: 2rem; border-top: 1px solid var(--commerce-rule); }
+.commerce-sales-list h3 { font-size: clamp(1.3rem, 2vw, 1.7rem); line-height: 1.4; }
+.commerce-sales-list h3 a { display: inline-block; padding-block: 0.25rem; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+.commerce-sales-list p { color: var(--commerce-muted); line-height: 1.85; }
+.commerce-sales-list .commerce-audience { color: var(--commerce-teal); font-size: 0.88rem; font-weight: 600; margin-bottom: 0.6rem; }
+.commerce-sales-list .commerce-output-preview { color: var(--commerce-ink); margin-top: 0.8rem; font-size: 0.93rem; }
+.commerce-evidence-band { background: #eaf3f3; padding-block: clamp(3rem, 6vw, 6rem); border-block: 1px solid #c1d6d7; }
+.commerce-evidence-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+.commerce-evidence-inner p { max-width: 62ch; color: var(--commerce-muted); line-height: 1.85; margin-bottom: 1.2rem; }
+.commerce-process { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; counter-reset: none; }
+.commerce-process li { border-top: 2px solid var(--commerce-teal); padding-top: 1.25rem; }
+.commerce-step-number { display: block; font-family: var(--font-display); font-size: 1.25rem; color: var(--commerce-teal); margin-bottom: 1.5rem; }
+.commerce-process h3 { font-size: 1.2rem; line-height: 1.5; margin-bottom: 1rem; }
+.commerce-process p { color: var(--commerce-muted); font-size: 0.95rem; line-height: 1.85; }
+.commerce-next { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 6rem); border-block: 1px solid var(--commerce-rule); scroll-margin-top: 2rem; }
+.commerce-next h2 { margin-bottom: 1.5rem; }
+.commerce-next > div > p:not(.commerce-kicker) { color: var(--commerce-muted); max-width: 58ch; line-height: 1.85; }
+.commerce-next-form { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; min-width: 0; }
+.commerce-checklist { border-top: 2px solid var(--commerce-teal); width: 100%; margin-bottom: 1rem; }
+.commerce-checklist li { border-bottom: 1px solid var(--commerce-rule); padding: 0.85rem 0; line-height: 1.7; }
+.commerce-next-form label { font-weight: 600; }
+.commerce-next-form select { display: block; max-width: 100%; width: 100%; min-height: 48px; border: 1px solid var(--commerce-muted); border-radius: 2px; padding: 0.8rem 2rem 0.8rem 0.8rem; font: inherit; background: #fff; color: var(--commerce-ink); }
+.commerce-next-form small { max-width: 60ch; color: var(--commerce-muted); font-size: 0.85rem; line-height: 1.75; }
+.commerce-sales-faq details { border-top: 1px solid var(--commerce-rule); }
+.commerce-sales-faq details:last-child { border-bottom: 1px solid var(--commerce-rule); }
+.commerce-sales-faq summary { cursor: pointer; padding: 1.5rem 0.25rem; font-size: 1.1rem; font-weight: 600; }
+.commerce-sales-faq details p { max-width: 75ch; color: var(--commerce-muted); line-height: 1.85; padding-bottom: 1.5rem; }
+.commerce-page .footer [data-reveal] { opacity: 1 !important; transform: none !important; }
+.commerce-page .footer-social { flex-wrap: wrap; }
+
+/* A question-to-service index for the home page. */
+.service-entry { background: var(--commerce-ice); padding-block: clamp(4rem, 8vw, 8rem); }
+.service-entry-inner { display: grid; grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr); gap: clamp(2rem, 7vw, 8rem); }
+.service-entry-intro > p:not(.commerce-kicker) { max-width: 42ch; color: var(--commerce-muted); line-height: 1.85; margin-top: 1.5rem; }
+.service-entry-intro > .commerce-text-link { margin-top: 1.5rem; }
+.service-entry-paths { border-top: 2px solid var(--commerce-teal); }
+.service-entry-paths li { border-bottom: 1px solid var(--commerce-rule); }
+.service-entry-paths a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(110px, 0.42fr); gap: 1rem; align-items: baseline; padding: 1.5rem 0.25rem; }
+.service-entry-problem { font-size: clamp(1rem, 1.35vw, 1.2rem); line-height: 1.65; }
+.service-entry-destination { font-size: 0.86rem; color: var(--commerce-blue); line-height: 1.7; }
+.service-entry-paths a:hover .service-entry-problem { color: var(--commerce-blue); }
+.service-entry-paths a:hover .service-entry-destination { text-decoration: underline; text-underline-offset: 0.3em; }
+
+@media (max-width: 1000px) {
+  .commerce-hero { grid-template-columns: minmax(0, 1fr) minmax(190px, 0.35fr); gap: 2rem; }
+  .commerce-hero h1 { font-size: clamp(2.3rem, 5vw, 4rem); }
+  .commerce-process { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .service-entry-inner { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 2rem; }
+  .service-entry-paths a { grid-template-columns: 1fr; gap: 0.5rem; }
+}
+@media (max-width: 720px) {
+  .commerce-header { flex-wrap: wrap; gap: 0.75rem 1rem; padding-block: 1rem 0.5rem; }
+  .commerce-header > .lang-toggle { margin-left: auto; }
+  .commerce-nav { order: 3; width: 100%; justify-content: space-between; gap: 0.25rem 0.8rem; }
+  .commerce-nav a { font-size: 0.82rem; }
+  .commerce-hero,
+  .commerce-service,
+  .commerce-closing-inner,
+  .commerce-section-heading,
+  .commerce-evidence-inner,
+  .commerce-next,
+  .service-entry-inner { grid-template-columns: minmax(0, 1fr); }
+  .commerce-hero { padding-block: 3rem; }
+  .commerce-hero h1 { font-size: clamp(2rem, 7.6vw, 3.4rem); max-width: 22ch; }
+  .commerce-hero-note { margin-top: 0.75rem; padding-left: 1rem; }
+  .commerce-note-line { display: none; }
+  .commerce-hero-note p { font-size: 1.05rem; }
+  .commerce-hero-note small { max-width: 60ch; }
+  .commerce-service-index { gap: 0.25rem 1.25rem; }
+  .commerce-service { gap: 2rem; }
+  .commerce-review { padding: 1.2rem; }
+  .commerce-section-heading { gap: 1.25rem; margin-bottom: 2rem; }
+  .commerce-sales-list article { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .commerce-process { gap: 2rem 1.5rem; }
+  .commerce-evidence-inner,
+  .commerce-closing-inner { gap: 1.75rem; }
+  .commerce-next-form .commerce-button { width: 100%; }
+  .service-entry-paths a { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 420px) {
+  .commerce-process { grid-template-columns: minmax(0, 1fr); }
+  .commerce-step-number { margin-bottom: 0.75rem; }
+  .commerce-actions { align-items: stretch; flex-direction: column; }
+  .commerce-actions .commerce-button { width: 100%; }
+  .commerce-hero h1 { font-size: 2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .commerce-page *, .service-entry * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { brand } from '../data/brand';
 import { useVideoScrub } from '../hooks/useVideoScrub';
 import { useLang } from '../i18n/lang';
 import { ui } from '../i18n/ui';
@@ -64,10 +65,10 @@ export function HeroVideo({ enabled, isMobile }: Props) {
                   </TitleTag>
                   {s.lead && (
                     <>
-                      <p className="hero-sub">{t(ui.hero.sub)}</p>
+                      <p className="hero-sub">{t(brand.descriptor)}</p>
                       <div className="hero-cta">
-                        <a className="btn btn-solid" href="#work">
-                          {t(ui.hero.viewWork)}
+                        <a className="btn btn-solid" href="#services">
+                          {lang === 'ko' ? '필요한 서비스 찾기' : 'Find your service'}
                         </a>
                         <a className="btn btn-line" href="#contact">
                           {t(ui.hero.startProject)}

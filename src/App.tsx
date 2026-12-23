@@ -4,6 +4,10 @@ import Home from './pages/Home';
 import WorkDetail from './pages/WorkDetail';
 import NotFound from './pages/NotFound';
 import Faq from './pages/Faq';
+import Services from './pages/Services';
+import Sales from './pages/Sales';
+import './styles/commerce-pages.css';
+import './styles/commerce.css';
 import { getAnalyticsConsent, initAnalytics, setAnalyticsConsent, trackEvent, trackPageView } from './analytics';
 
 /** Reset scroll to top on every route change (detail pages start at the top). */
@@ -85,6 +89,10 @@ function AnalyticsTracker() {
       if (href.startsWith('https://sales.bbbb.beauty')) trackEvent('sales_resource_click', { link_url: href });
       if (/\/(ko|en)\/work\//.test(href)) trackEvent('project_link_click', { link_url: href });
       if (/\/(ko|en)\/faq\//.test(href)) trackEvent('faq_link_click', { link_url: href });
+      if (/\/(ko|en)\/services\//.test(href)) trackEvent('service_link_click', { link_url: href });
+      if (/\/(ko|en)\/sales\//.test(href)) trackEvent('sales_resource_click', { link_url: href });
+      const inquiryService = new URL(href, window.location.origin).searchParams.get('service');
+      if (inquiryService && link.hash === '#contact') trackEvent('service_inquiry_click', { service: inquiryService });
     };
     document.addEventListener('click', onClick);
     return () => document.removeEventListener('click', onClick);
@@ -100,9 +108,15 @@ export default function App() {
       <AnalyticsTracker />
       <AnalyticsConsentBanner />
       <Routes>
-        <Route path="/" element={<Navigate to="/ko/" replace />} />
-        <Route path="/ko" element={<Home />} />
-        <Route path="/en" element={<Home />} />
+        <Route path="/" element={<Navigate to={window.location.hostname === 'sales.bbbb.beauty' ? '/ko/sales/' : '/ko/'} replace />} />
+        <Route path="/ko/services" element={<Services />} />
+        <Route path="/en/services" element={<Services />} />
+        <Route path="/ko/services/:service" element={<Services />} />
+        <Route path="/en/services/:service" element={<Services />} />
+        <Route path="/ko/sales" element={<Sales />} />
+        <Route path="/en/sales" element={<Sales />} />
+        <Route path="/ko" element={window.location.hostname === 'sales.bbbb.beauty' ? <Sales /> : <Home />} />
+        <Route path="/en" element={window.location.hostname === 'sales.bbbb.beauty' ? <Sales /> : <Home />} />
         <Route path="/ko/work/:slug" element={<WorkDetail />} />
         <Route path="/en/work/:slug" element={<WorkDetail />} />
         <Route path="/ko/faq" element={<Faq />} />

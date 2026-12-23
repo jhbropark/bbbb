@@ -72,7 +72,7 @@ export function Header() {
           <a className="ul-link hdr-link" href={`/${lang}/faq/`}>
             {t(ui.nav.faq)}
           </a>
-          <a className="ul-link hdr-link" href={brand.sales} target="_blank" rel="noreferrer noopener">
+          <a className="ul-link hdr-link" href={`/${lang}/sales/`}>
             {t(ui.nav.sales)}
           </a>
           <LangToggle className="hdr-lang" />
@@ -103,7 +103,7 @@ export function Header() {
           <a href={`/${lang}/faq/`} onClick={() => setOpen(false)}>
             {t(ui.nav.faq)}
           </a>
-          <a href={brand.sales} target="_blank" rel="noreferrer noopener">
+          <a href={`/${lang}/sales/`} onClick={() => setOpen(false)}>
             {t(ui.nav.sales)}
           </a>
         </nav>

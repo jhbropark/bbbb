@@ -1,4 +1,6 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useLocation } from 'react-router-dom';
+import { services } from '../data/services';
 import { ArrowRight } from 'lucide-react';
 import { useReveal } from '../hooks/useReveal';
 import { brand } from '../data/brand';
@@ -12,6 +14,12 @@ export function Contact({ reduced }: { reduced: boolean }) {
   useReveal(ref, !reduced);
   const headline = ui.contact.headline[lang];
   const ko = lang === 'ko';
+  const location = useLocation();
+  const [selectedService, setSelectedService] = useState('');
+  useEffect(() => {
+    const requested = new URLSearchParams(location.search).get('service');
+    if (requested && services.some(service => service.id === requested)) setSelectedService(requested);
+  }, [location.search]);
   const startedAtRef = useRef(Date.now());
   const [submitState, setSubmitState] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
 
@@ -27,7 +35,7 @@ export function Contact({ reduced }: { reduced: boolean }) {
       lead_id: leadId,
       form_started_at: startedAtRef.current,
       organization: get('organization'), name: get('name'), email: get('email'),
-      product: get('product'), deliverable: get('deliverable'), channel: get('channel'),
+      product: get('product'), deliverable: services.find(service => service.id === get('deliverable'))?.deliverable[lang] || get('deliverable'), channel: get('channel'),
       timeline: get('timeline'), budget: get('budget'), review: get('review'),
       message: get('message'), website: get('website'), language: lang,
       landing_page: window.location.href, referrer: document.referrer,
@@ -39,9 +47,12 @@ export function Contact({ reduced }: { reduced: boolean }) {
     try {
       const response = await fetch('/api/brief', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
       if (!response.ok) throw new Error('brief_submit_failed');
+      const accepted = await response.json();
+      if (accepted.ok !== true || accepted.status !== 'stored' || accepted.lead_id !== leadId) throw new Error('brief_not_confirmed');
       trackEvent('generate_lead', { lead_id: leadId, language: lang, deliverable: payload.deliverable, budget_range: payload.budget, review_plan: payload.review, submission_status: 'accepted' });
       setSubmitState('success');
       form.reset();
+      setSelectedService('');
       startedAtRef.current = Date.now();
     } catch {
       trackEvent('generate_lead', { lead_id: leadId, language: lang, submission_status: 'error' });
@@ -66,9 +77,12 @@ export function Contact({ reduced }: { reduced: boolean }) {
           <a className="ul-link contact-mail" href={`mailto:${brand.email}`} data-reveal>
             {t(ui.contact.direct)} · {brand.email}
           </a>
+          <ol className="inquiry-next"><li>{ko ? '브리프 확인: 목표·근거 자료·사용 채널을 읽습니다.' : 'Brief review: we read the goal, evidence and intended channels.'}</li><li>{ko ? '범위 협의: 결과물·일정·검수 담당자를 정합니다.' : 'Scope discussion: we agree outputs, schedule and reviewers.'}</li><li>{ko ? '맞춤 제안: 제작 범위와 견적을 검토한 뒤 착수합니다.' : 'Tailored proposal: production starts after scope and quotation agreement.'}</li></ol>
+          <p className="brief-note">{ko ? '문의만으로 계약이나 비용이 발생하지 않습니다. 민감한 환자 정보·미공개 임상 자료는 이 폼에 입력하지 마세요.' : 'An inquiry does not create a contract or a charge. Do not include patient data or confidential clinical materials in this form.'}</p>
         </div>
 
         <form className="brief-form" onSubmit={submit} data-reveal>
+          <p className="brief-note">{ko ? '기본 항목 6개만 적어주셔도 상담을 시작할 수 있습니다.' : 'Six basic fields are enough to start the conversation.'}</p>
           <div className="brief-grid">
             <label>
               <span>{ko ? '회사·기관' : 'Company / Organization'}</span>
@@ -88,15 +102,13 @@ export function Contact({ reduced }: { reduced: boolean }) {
             </label>
             <label>
               <span>{ko ? '필요한 결과물' : 'Deliverable'}</span>
-              <select name="deliverable" required defaultValue="">
+              <select name="deliverable" required value={selectedService} onChange={event => setSelectedService(event.target.value)}>
                 <option value="" disabled>{ko ? '선택' : 'Select'}</option>
-                <option>{ko ? '작용 기전(MoA) 영상' : 'Mechanism of Action film'}</option>
-                <option>{ko ? '브랜드·제품 필름' : 'Brand / product film'}</option>
-                <option>{ko ? '환자·의료진 교육 콘텐츠' : 'Patient / HCP education'}</option>
-                <option>{ko ? '전시·인터랙티브 콘텐츠' : 'Exhibition / interactive content'}</option>
-                <option>{ko ? '아직 미정' : 'Not decided yet'}</option>
+                {services.map(service => <option key={service.id} value={service.id}>{t(service.deliverable)}</option>)}
+                <option value="not-decided">{ko ? '아직 미정' : 'Not decided yet'}</option>
               </select>
             </label>
+            <details className="brief-wide brief-options"><summary>{ko ? '일정·예산·검수 조건 추가 (선택)' : 'Add timeline, budget and review details (optional)'}</summary><div className="brief-grid">
             <label>
               <span>{ko ? '사용 채널' : 'Primary channel'}</span>
               <input name="channel" placeholder={ko ? '웹, 전시, 학회, 세일즈, SNS' : 'Web, exhibition, congress, sales, social'} />
@@ -124,6 +136,7 @@ export function Contact({ reduced }: { reduced: boolean }) {
                 <option>{ko ? '의료 검수 불필요' : 'Medical review not required'}</option>
               </select>
             </label>
+            </div></details>
             <label className="brief-wide">
               <span>{ko ? '프로젝트 설명' : 'Project details'}</span>
               <textarea name="message" rows={5} placeholder={ko ? '전달해야 할 핵심 내용과 참고 링크를 적어주세요.' : 'Share the key message and any reference links.'} required />

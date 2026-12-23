@@ -17,6 +17,7 @@ import { ui } from '../i18n/ui';
 import { applySeo } from '../seo';
 import { projectStructuredData, projectFaqItems, projectPageTitle } from '../structuredData';
 import NotFound from './NotFound';
+import { ProjectEvidence } from '../components/ProjectEvidence';
 
 function LazyDetailVideo({
   src,
@@ -126,6 +127,7 @@ export default function WorkDetail() {
           </p>
           <h1 className="detail-title">{p.title}</h1>
           <p className="detail-intent">{t(p.intent)}</p>
+          <ProjectEvidence project={p} />
         </section>
 
         <div className="detail-media shell" data-detail-in>

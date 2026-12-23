@@ -20,11 +20,11 @@ const projects = [
 const home = {
   ko: {
     title: 'bbbb MEDICAL VISUAL — 의학을 이해하는 언어로',
-    description: '제약·바이오·메디컬 뷰티 기술을 정확하고 설득력 있는 시각 경험으로 번역하는 메디컬 비주얼 스튜디오.',
+    description: '제약·바이오·메디컬 뷰티 기술을 명료하고 신뢰할 수 있는 시각 경험으로 번역하는 메디컬 비주얼 스튜디오.',
   },
   en: {
     title: 'bbbb MEDICAL VISUAL — Medicine, Made Visible',
-    description: 'A medical visualization studio translating pharma, biotech, and medical beauty technology into accurate, persuasive visual experiences.',
+    description: 'Medical visualization studio translating pharma, biotech, and medical beauty technologies into clear, credible visual experiences.',
   },
 };
 
@@ -76,7 +76,6 @@ const organization = {
   address: { '@type': 'PostalAddress', addressLocality: 'Seoul', addressCountry: 'KR' },
   sameAs: [
     'https://www.instagram.com/bbbb.beauty_official/',
-    'https://www.linkedin.com/in/bbbbbeauty-jay/',
     'https://www.youtube.com/@bbbb.beauty',
   ],
 };

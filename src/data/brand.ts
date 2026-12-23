@@ -5,12 +5,20 @@
  */
 import type { L } from '../i18n/lang';
 
-export const CONTENT_LAST_MODIFIED = '2026-11-05';
+export const CONTENT_LAST_MODIFIED = '2026-12-23';
 
 export const brand = {
   name: 'bbbb',
   suffix: 'MEDICAL VISUAL',
   full: 'bbbb MEDICAL VISUAL',
+  description: {
+    ko: '제약·바이오·메디컬 뷰티 기술을 명료하고 신뢰할 수 있는 시각 경험으로 번역하는 메디컬 비주얼 스튜디오.',
+    en: 'Medical visualization studio translating pharma, biotech, and medical beauty technologies into clear, credible visual experiences.',
+  } as L,
+  descriptor: {
+    ko: '제약·바이오·메디컬 뷰티를 위한 메디컬 비주얼 스튜디오',
+    en: 'Medical visualization studio for pharma, biotech, and medical beauty',
+  } as L,
   email: 'im@bbbb.beauty',
   location: { ko: '대한민국 서울', en: 'Seoul, South Korea' } as L,
   sloganEn: 'MEDICINE, MADE VISIBLE.',
@@ -18,12 +26,13 @@ export const brand = {
   social: [
     { label: 'Instagram', href: 'https://www.instagram.com/bbbb.beauty_official/' },
     { label: 'YouTube', href: 'https://www.youtube.com/@bbbb.beauty' },
-    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/bbbbbeauty-jay/' },
+    { label: 'Founder LinkedIn', href: 'https://www.linkedin.com/in/bbbbbeauty-jay/' },
   ],
   sales: 'https://sales.bbbb.beauty/',
 };
 
 export const nav: { label: L; href: string }[] = [
+  { label: { ko: '서비스', en: 'Services' }, href: '#services' },
   { label: { ko: '작업', en: 'Work' }, href: '#work' },
   { label: { ko: '접근', en: 'Approach' }, href: '#framework' },
   { label: { ko: '연구개발', en: 'R&D' }, href: '#rnd' },
@@ -411,6 +420,8 @@ export function projectEvidence(project: Project) {
     type: concept
       ? ({ ko: '콘셉트 스터디', en: 'Concept Study' } as L)
       : ({ ko: '자체 R&D', en: 'Self-initiated R&D' } as L),
+    commission: { ko: '고객 의뢰 아님 · 자체 제작', en: 'Self-initiated · Not a client commission' } as L,
+    claims: { ko: '임상 효능 주장 없음', en: 'No clinical efficacy claims' } as L,
     scope: {
       ko: '비주얼 리서치 · 아트 디렉션 · CGI 제작',
       en: 'Visual research · Art direction · CGI production',

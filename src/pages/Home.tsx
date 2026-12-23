@@ -1,4 +1,8 @@
 import { useEffect, useState } from 'react';
+import { brand } from '../data/brand';
+import { ServiceEntry } from '../components/ServiceEntry';
+import '../styles/commerce-pages.css';
+import '../styles/commerce.css';
 import { useLocation } from 'react-router-dom';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useSmoothScroll } from '../hooks/useSmoothScroll';
@@ -39,8 +43,9 @@ export default function Home() {
   const location = useLocation();
   const reduced = useReducedMotion() || FORCE_STATIC;
   const isMobile = useMediaQuery('(max-width: 768px)');
-  // Mobile keeps the message and CTA visible without requiring a scrub gesture.
-  const heroEnabled = !reduced && !isMobile;
+  // Commercial default: one-screen hero, no forced scroll sequence or intro wait.
+  // The original cinematic sequence remains available through an explicit opt-in.
+  const heroEnabled = !reduced && !isMobile && new URLSearchParams(location.search).has('cinematic');
 
   useSmoothScroll(!reduced && !isMobile);
 
@@ -49,9 +54,7 @@ export default function Home() {
     const title = ko
       ? 'bbbb MEDICAL VISUAL — 의학을 이해하는 언어로'
       : 'bbbb MEDICAL VISUAL — Medicine, Made Visible';
-    const description = ko
-      ? '제약·바이오·메디컬 뷰티 기술을 정확하고 설득력 있는 시각 경험으로 번역하는 메디컬 비주얼 스튜디오.'
-      : 'A medical visualization studio translating pharma, biotech, and medical beauty technology into accurate, persuasive visual experiences.';
+    const description = brand.description[lang];
     applySeo({
       title,
       description,
@@ -61,7 +64,7 @@ export default function Home() {
     });
   }, [lang, location.pathname]);
 
-  const skipIntro = FORCE_STATIC || introAlreadyShown || isMobile;
+  const skipIntro = !heroEnabled || FORCE_STATIC || introAlreadyShown || isMobile;
   const [progress, setProgress] = useState(skipIntro ? 100 : 0);
   const [done, setDone] = useState(skipIntro);
   const [loaderGone, setLoaderGone] = useState(skipIntro);
@@ -123,6 +126,7 @@ export default function Home() {
 
       <main id="main-content">
         <HeroVideo enabled={heroEnabled} isMobile={isMobile} />
+        <ServiceEntry />
         <TranslationManifesto reduced={reduced} />
         <SelectedWork reduced={reduced} isMobile={isMobile} />
         <TranslationFramework reduced={reduced} />

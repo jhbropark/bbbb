@@ -17,6 +17,7 @@ const vite = await createServer({
 const brandModule = await vite.ssrLoadModule('/src/data/brand.ts');
 const faqModule = await vite.ssrLoadModule('/src/data/faq.ts');
 const schemaModule = await vite.ssrLoadModule('/src/structuredData.ts');
+const { services } = await vite.ssrLoadModule('/src/data/services.ts');
 await vite.close();
 
 const {
@@ -41,11 +42,11 @@ const json = (data) => JSON.stringify(data).replace(/</g, '\\u003c');
 const homeMeta = {
   ko: {
     title: '메디컬 비주얼 스튜디오 — bbbb MEDICAL VISUAL',
-    description: '제약·바이오·메디컬 뷰티 기술을 정확하고 설득력 있는 영상과 이미지로 번역하는 서울 기반 메디컬 비주얼 스튜디오.',
+    description: brand.description.ko,
   },
   en: {
     title: 'Medical Visualization Studio — bbbb MEDICAL VISUAL',
-    description: 'A Seoul-based medical visualization studio translating pharma, biotech, and medical beauty technology into accurate, persuasive films and images.',
+    description: brand.description.en,
   },
 };
 const faqMeta = {
@@ -107,19 +108,31 @@ function renderDocument({ title, description, path, lang, type, image, schema, b
 }
 
 function staticHeader(lang) {
-  return `<header class="header header-scrolled"><a class="hdr-brand" href="/${lang}/"><img class="hdr-logo" src="/assets/logo.png" alt="" /><span class="hdr-brand-sub">${esc(brand.suffix)}</span></a><nav class="hdr-nav"><a class="hdr-link" href="/${lang}/#work">${lang === 'ko' ? '작업' : 'Work'}</a><a class="hdr-link" href="/${lang}/faq/">FAQ</a><a class="hdr-link" href="${esc(brand.sales)}">${lang === 'ko' ? '세일즈 자료' : 'Sales resources'}</a><a class="hdr-link" href="/${lang}/#contact">${lang === 'ko' ? '연락' : 'Contact'}</a></nav></header>`;
+  return `<header class="header header-scrolled"><a class="hdr-brand" href="/${lang}/"><img class="hdr-logo" src="/assets/logo.png" alt="" /><span class="hdr-brand-sub">${esc(brand.full)}</span></a><nav class="hdr-nav"><a class="hdr-link" href="/${lang}/services/">${lang === 'ko' ? '서비스' : 'Services'}</a><a class="hdr-link" href="/${lang}/#work">${lang === 'ko' ? '작업' : 'Work'}</a><a class="hdr-link" href="/${lang}/faq/">FAQ</a><a class="hdr-link" href="/${lang}/sales/">${lang === 'ko' ? '세일즈 자료' : 'Sales resources'}</a><a class="hdr-link" href="/${lang}/#contact">${lang === 'ko' ? '연락' : 'Contact'}</a></nav></header>`;
 }
 
 function staticFooter(lang) {
   const links = brand.social.map((item) => `<a href="${esc(item.href)}">${esc(item.label)}</a>`).join(' · ');
-  return `<footer class="footer"><div class="shell footer-top"><strong>${esc(brand.suffix)}</strong><p>${esc(value(brand.location, lang))}</p><p><a href="/${lang}/faq/">FAQ</a> · ${links}</p></div></footer>`;
+  return `<footer class="footer"><div class="shell footer-top"><strong>${esc(brand.full)}</strong><p>${esc(value(brand.location, lang))}</p><p><a href="/${lang}/faq/">FAQ</a> · ${links}</p></div></footer>`;
 }
 
 function homeBody(lang) {
   const ko = lang === 'ko';
-  const work = projects.map((project) => `<article><p>${esc(value(project.category, lang))}</p><h3><a href="/${lang}/work/${project.slug}/">${esc(project.title)}</a></h3><p>${esc(value(project.intent, lang))}</p></article>`).join('');
-  const services = capabilities.map((service) => `<article><h3>${esc(value(service.title, lang))}</h3><p>${esc(value(service.desc, lang))}</p></article>`).join('');
-  return `${staticHeader(lang)}<main id="main-content"><section class="hero"><div class="shell"><p>${ko ? '메디컬 비주얼 스튜디오 · 서울' : 'Medical Visualization Studio · Seoul'}</p><h1>${ko ? '의학을, 이해하는 언어로 옮깁니다.' : 'Medicine, made visible.'}</h1><p>${ko ? '복잡한 의학과 치료 원리를 이해하고 신뢰하는 이미지로 만듭니다.' : 'We turn complex medicine into images people can understand and trust.'}</p><p><a href="/${lang}/#work">${ko ? '작업 보기' : 'View work'}</a> · <a href="/${lang}/#contact">${ko ? '프로젝트 시작' : 'Start a project'}</a></p></div></section><section class="section shell" id="work"><p>${ko ? '주요 작업' : 'Selected work'}</p><h2>${ko ? '시각 연구와 콘셉트 스터디' : 'Visual research and concept studies'}</h2>${work}</section><section class="section shell"><p>${ko ? '서비스' : 'Capabilities'}</p><h2>${ko ? '의학적 정확성과 설득력 있는 경험을 연결합니다.' : 'Connecting scientific accuracy with persuasive experience.'}</h2>${services}</section><section class="section shell"><h2>${ko ? '근거와 표현 범위를 구분합니다.' : 'Evidence and expression are kept distinct.'}</h2><p>${ko ? '공개 구조 데이터와 고객사 제공 근거를 구분하고, 확인되지 않은 임상 효능을 임의로 주장하지 않습니다.' : 'We separate public structural references from client-provided evidence and do not invent unverified clinical efficacy claims.'}</p><p><a href="/${lang}/faq/">${ko ? '제작 방식과 검수 FAQ' : 'Production and review FAQ'}</a></p></section><section class="section shell" id="contact"><h2>${ko ? '프로젝트 브리프를 보내주세요.' : 'Send us your project brief.'}</h2><p><a href="mailto:${esc(brand.email)}">${esc(brand.email)}</a></p><p>${ko ? '예산, 일정, 의료 검수와 필요한 결과물을 확인한 뒤 맞춤 범위를 제안합니다.' : 'We review the budget, schedule, medical-review plan, and deliverables before proposing a tailored scope.'}</p></section></main>${staticFooter(lang)}`;
+  const work = projects.map((project) => `<article><p>${esc(value(projectEvidence(project).type, lang))} · ${esc(value(projectEvidence(project).commission, lang))}</p><p>${esc(value(project.category, lang))}</p><h3><a href="/${lang}/work/${project.slug}/">${esc(project.title)}</a></h3><p>${esc(value(project.intent, lang))}</p></article>`).join('');
+  const serviceMarkup = services.map((service) => `<article><h3><a href="/${lang}/services/${service.id}/">${esc(value(service.title, lang))}</a></h3><p>${esc(value(service.problem, lang))}</p></article>`).join('');
+  return `${staticHeader(lang)}<main id="main-content"><section class="hero"><div class="shell"><p>${ko ? '메디컬 비주얼 스튜디오 · 서울' : 'Medical Visualization Studio · Seoul'}</p><h1>${ko ? '의학을, 이해하는 언어로 옮깁니다.' : 'Medicine, made visible.'}</h1><p>${ko ? '복잡한 의학과 치료 원리를 이해하고 신뢰하는 이미지로 만듭니다.' : 'We turn complex medicine into images people can understand and trust.'}</p><p><a href="/${lang}/#work">${ko ? '작업 보기' : 'View work'}</a> · <a href="/${lang}/#contact">${ko ? '프로젝트 시작' : 'Start a project'}</a></p></div></section><section class="section shell" id="work"><p>${ko ? '주요 작업' : 'Selected work'}</p><h2>${ko ? '시각 연구와 콘셉트 스터디' : 'Visual research and concept studies'}</h2>${work}</section><section class="section shell"><p>${ko ? '서비스' : 'Capabilities'}</p><h2>${ko ? '의학적 정확성과 설득력 있는 경험을 연결합니다.' : 'Connecting scientific accuracy with persuasive experience.'}</h2>${serviceMarkup}</section><section class="section shell"><h2>${ko ? '근거와 표현 범위를 구분합니다.' : 'Evidence and expression are kept distinct.'}</h2><p>${ko ? '공개 구조 데이터와 고객사 제공 근거를 구분하고, 확인되지 않은 임상 효능을 임의로 주장하지 않습니다.' : 'We separate public structural references from client-provided evidence and do not invent unverified clinical efficacy claims.'}</p><p><a href="/${lang}/faq/">${ko ? '제작 방식과 검수 FAQ' : 'Production and review FAQ'}</a></p></section><section class="section shell" id="contact"><h2>${ko ? '프로젝트 브리프를 보내주세요.' : 'Send us your project brief.'}</h2><p><a href="mailto:${esc(brand.email)}">${esc(brand.email)}</a></p><p>${ko ? '예산, 일정, 의료 검수와 필요한 결과물을 확인한 뒤 맞춤 범위를 제안합니다.' : 'We review the budget, schedule, medical-review plan, and deliverables before proposing a tailored scope.'}</p></section></main>${staticFooter(lang)}`;
+}
+
+function renderCommerce(route) {
+  const lang = route.split('/')[1];
+  const ko = lang === 'ko';
+  const isSales = route.includes('/sales/');
+  const selected = services.find(service => route.includes(`/services/${service.id}/`));
+  const title = isSales ? (ko ? '메디컬 비주얼 프로젝트 제작 안내' : 'Medical visual project guide') : selected ? value(selected.title, lang) : (ko ? '메디컬 비주얼 서비스' : 'Medical visual services');
+  const intro = isSales ? value(brand.description, lang) : selected ? value(selected.problem, lang) : (ko ? '설명해야 할 문제에서 시작합니다. 필요한 자료, 결과물과 검수 조건을 확인하세요.' : 'Start with what needs explaining. Explore source materials, outputs and review conditions.');
+  const entries = (selected ? [selected] : services).map(service => `<article class="commerce-service"><div class="commerce-service-intro"><p>${esc(value(service.audience, lang))}</p><h2><a href="/${lang}/services/${service.id}/">${esc(value(service.title, lang))}</a></h2><p>${esc(value(service.problem, lang))}</p><p><a class="commerce-button" href="${SITE}/${lang}/?service=${service.id}#contact">${ko ? '이 서비스로 문의하기' : 'Discuss this service'}</a></p></div><div class="commerce-specification"><section><h3>${ko ? '만드는 것' : 'What we make'}</h3><ul>${service.outputs.map(output => `<li>${esc(value(output, lang))}</li>`).join('')}</ul></section><section><h3>${ko ? '필요한 자료' : 'Source materials'}</h3><ul>${service.inputs.map(input => `<li>${esc(value(input, lang))}</li>`).join('')}</ul></section><section><h3>${ko ? '검수와 공개 조건' : 'Review and release'}</h3><p>${esc(value(service.review, lang))}</p></section></div></article>`).join('');
+  const salesNotes = isSales ? `<section class="shell commerce-section"><h2>${ko ? 'R&D와 고객 작업은 구분합니다.' : 'R&D and client work are separate.'}</h2><p>${ko ? '공개된 자체 R&D·콘셉트 작업은 고객 의뢰, 임상 검증, 외부 의료 검수의 증거가 아닙니다.' : 'Public R&D and concept work are not evidence of client commissions, clinical validation or external medical review.'}</p><h2>${ko ? '브리프부터 검수까지' : 'From brief to review'}</h2><ol><li>${ko ? '목적·대상·근거와 공개 범위 확인' : 'Define purpose, audience, evidence and disclosure'}</li><li>${ko ? '결과물·일정·비용·검수 담당자 합의' : 'Agree outputs, schedule, cost and reviewers'}</li><li>${ko ? '시나리오·스토리보드·시각 방향 승인' : 'Approve the script, storyboard and visual direction'}</li><li>${ko ? '제작·최종 검수·전달' : 'Produce, review and deliver'}</li></ol><h2>${ko ? '문의 후 다음 단계' : 'After your inquiry'}</h2><p>${ko ? '브리프를 확인한 뒤 제작 범위와 검수 책임을 협의하고 맞춤 제안을 드립니다. 문의만으로 계약이나 비용이 발생하지 않습니다.' : 'We review your brief, agree scope and review responsibilities, then propose a tailored production plan. An inquiry creates no contract or charge.'}</p></section>` : '';
+  return `${staticHeader(lang)}<main id="main-content" class="commerce-page"><section class="shell commerce-hero"><div><h1>${esc(title)}</h1><p class="commerce-lead">${esc(intro)}</p></div></section><div class="shell commerce-directory">${entries}</div>${salesNotes}</main>${staticFooter(lang)}`;
 }
 
 function projectBody(project, lang) {
@@ -131,7 +144,7 @@ function projectBody(project, lang) {
   const faq = projectFaqItems(project, lang).map(({ question, answer }) =>
     `<details class="faq-item"><summary>${esc(question)}</summary><p class="detail-lead">${esc(answer)}</p></details>`
   ).join('');
-  return `${staticHeader(lang)}<main id="main-content"><article class="detail-page"><header class="shell detail-head"><p>${esc(value(project.category, lang))} · ${esc(detail.year)}</p><h1>${esc(project.title)}</h1><p>${esc(value(project.intent, lang))}</p></header>${project.poster ? `<figure class="detail-media"><img src="${esc(project.poster)}" alt="${esc(project.title)}" /></figure>` : ''}<section class="shell detail-transcript"><h2>${ko ? '영상 설명·트랜스크립트' : 'Visual description and transcript'}</h2><p>${esc(value(video.transcript, lang))}</p><p>${ko ? '음성 내레이션 없음' : 'No spoken narration'} · ${video.seconds}${ko ? '초' : ' seconds'}</p></section><div class="shell detail-grid"><div><section class="detail-block"><h2>${ko ? '개요' : 'Overview'}</h2><p>${esc(value(detail.overview, lang))}</p></section><section class="detail-block"><h2>${ko ? '시각적 접근' : 'Visual approach'}</h2><p>${esc(value(detail.approach, lang))}</p></section><section class="detail-block"><h2>${ko ? '참고 구조' : 'Reference structure'}</h2><p>${esc(detail.structure.pdb)} · ${esc(value(detail.structure.name, lang))}</p><p>${esc(value(detail.structure.note, lang))}</p><h2>AlphaFold</h2><p>${esc(value(detail.alphafold, lang))}</p></section><section class="detail-block"><h2>${ko ? '출처' : 'Sources'}</h2><ol>${sources.map((source) => `<li><a href="${esc(source.url)}">${esc(source.name)}</a></li>`).join('')}</ol></section><section class="detail-block" id="faq"><h2>${ko ? '작품 관련 질문' : 'Project FAQ'}</h2>${faq}</section></div><aside class="detail-aside"><dl><div><dt>${ko ? '프로젝트 유형' : 'Project type'}</dt><dd>${esc(value(evidence.type, lang))}</dd></div><div><dt>${ko ? '의료 검수' : 'Medical review'}</dt><dd>${esc(value(evidence.review, lang))}</dd></div><div><dt>${ko ? '외부 전문가' : 'External expert'}</dt><dd>${esc(value(evidence.reviewer, lang))}</dd></div><div><dt>${ko ? '기간' : 'Duration'}</dt><dd>${esc(value(evidence.duration, lang))}</dd></div><div><dt>${ko ? '결과물' : 'Deliverables'}</dt><dd>${esc(value(evidence.deliverables, lang))}</dd></div><div><dt>${ko ? '최종 수정' : 'Last updated'}</dt><dd>${CONTENT_LAST_MODIFIED}</dd></div></dl></aside></div><section class="shell detail-block"><h2>${ko ? '프로젝트 문의' : 'Project inquiry'}</h2><p><a href="/${lang}/#contact">${ko ? '브리프 작성' : 'Write a brief'}</a></p></section></article></main>${staticFooter(lang)}`;
+  return `${staticHeader(lang)}<main id="main-content"><article class="detail-page"><header class="shell detail-head"><p>${esc(value(project.category, lang))} · ${esc(detail.year)}</p><h1>${esc(project.title)}</h1><p>${esc(value(project.intent, lang))}</p><section class="project-evidence"><dl>${[[ko ? "프로젝트 유형" : "Project type", value(evidence.type, lang)], [ko ? "의뢰 구분" : "Commission status", value(evidence.commission, lang)], [ko ? "담당 범위" : "Our scope", value(evidence.scope, lang)], [ko ? "의료 검수" : "Medical review", value(evidence.review, lang)], [ko ? "제작 결과물" : "Produced outputs", value(evidence.deliverables, lang)], [ko ? "임상 효능 주장" : "Clinical efficacy", value(evidence.claims, lang)]].map(([label, content]) => `<div><dt>${esc(label)}</dt><dd>${esc(content)}</dd></div>`).join('')}</dl></section></header>${project.poster ? `<figure class="detail-media"><img src="${esc(project.poster)}" alt="${esc(project.title)}" /></figure>` : ''}<section class="shell detail-transcript"><h2>${ko ? '영상 설명·트랜스크립트' : 'Visual description and transcript'}</h2><p>${esc(value(video.transcript, lang))}</p><p>${ko ? '음성 내레이션 없음' : 'No spoken narration'} · ${video.seconds}${ko ? '초' : ' seconds'}</p></section><div class="shell detail-grid"><div><section class="detail-block"><h2>${ko ? '개요' : 'Overview'}</h2><p>${esc(value(detail.overview, lang))}</p></section><section class="detail-block"><h2>${ko ? '시각적 접근' : 'Visual approach'}</h2><p>${esc(value(detail.approach, lang))}</p></section><section class="detail-block"><h2>${ko ? '참고 구조' : 'Reference structure'}</h2><p>${esc(detail.structure.pdb)} · ${esc(value(detail.structure.name, lang))}</p><p>${esc(value(detail.structure.note, lang))}</p><h2>AlphaFold</h2><p>${esc(value(detail.alphafold, lang))}</p></section><section class="detail-block"><h2>${ko ? '출처' : 'Sources'}</h2><ol>${sources.map((source) => `<li><a href="${esc(source.url)}">${esc(source.name)}</a></li>`).join('')}</ol></section><section class="detail-block" id="faq"><h2>${ko ? '작품 관련 질문' : 'Project FAQ'}</h2>${faq}</section></div><aside class="detail-aside"><dl><div><dt>${ko ? '프로젝트 유형' : 'Project type'}</dt><dd>${esc(value(evidence.type, lang))}</dd></div><div><dt>${ko ? '의료 검수' : 'Medical review'}</dt><dd>${esc(value(evidence.review, lang))}</dd></div><div><dt>${ko ? '외부 전문가' : 'External expert'}</dt><dd>${esc(value(evidence.reviewer, lang))}</dd></div><div><dt>${ko ? '기간' : 'Duration'}</dt><dd>${esc(value(evidence.duration, lang))}</dd></div><div><dt>${ko ? '결과물' : 'Deliverables'}</dt><dd>${esc(value(evidence.deliverables, lang))}</dd></div><div><dt>${ko ? '최종 수정' : 'Last updated'}</dt><dd>${CONTENT_LAST_MODIFIED}</dd></div></dl></aside></div><section class="shell detail-block"><h2>${ko ? '프로젝트 문의' : 'Project inquiry'}</h2><p><a href="/${lang}/#contact">${ko ? '브리프 작성' : 'Write a brief'}</a></p></section></article></main>${staticFooter(lang)}`;
 }
 
 function faqBody(lang) {
@@ -180,6 +193,22 @@ for (const lang of ['ko', 'en']) {
   }
 }
 
+for (const lang of ['ko', 'en']) {
+  const ko = lang === 'ko';
+  const commercialRoutes = [
+    { route: `/${lang}/services/`, title: `${ko ? '메디컬 비주얼 서비스' : 'Medical visual services'} | ${brand.full}`, description: brand.description[lang] },
+    ...services.map(service => ({ route: `/${lang}/services/${service.id}/`, title: `${service.title[lang]} | ${brand.full}`, description: service.problem[lang] })),
+    { route: `/${lang}/sales/`, title: `${ko ? '메디컬 비주얼 프로젝트 제작 안내' : 'Medical visual project guide'} | ${brand.full}`, description: brand.description[lang] },
+  ];
+  for (const entry of commercialRoutes) {
+    await emit(entry.route, renderDocument({
+      title: entry.title, description: entry.description, path: entry.route, lang,
+      schema: { '@context': 'https://schema.org', '@type': 'WebPage', name: entry.title, url: `${SITE}${entry.route}` },
+      body: renderCommerce(entry.route),
+    }));
+  }
+}
+
 const noIndexHtml = stripSeoHead(template)
   .replace(/<html lang="[^"]*"/i, '<html lang="ko"')
   .replace('</head>', '<title>Page Not Found — bbbb MEDICAL VISUAL</title><meta name="robots" content="noindex,follow" /><meta name="description" content="The requested page could not be found." />\n</head>')
@@ -188,7 +217,8 @@ await writeFile(join(DIST, '404.html'), noIndexHtml);
 
 const urls = [];
 for (const lang of ['ko', 'en']) {
-  urls.push(`/${lang}/`, `/${lang}/faq/`);
+  urls.push(`/${lang}/`, `/${lang}/faq/`, `/${lang}/services/`, `/${lang}/sales/`);
+  for (const service of services) urls.push(`/${lang}/services/${service.id}/`);
   for (const project of projects) urls.push(`/${lang}/work/${project.slug}/`);
 }
 await writeFile(join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
@@ -234,7 +264,7 @@ Sales resources: ${brand.sales}
 Contact: ${brand.email}
 
 Core services:
-${capabilities.map((service) => `- ${service.title.en}: ${service.desc.en}`).join('\n')}
+${services.map((service) => `- ${service.title.en}: ${SITE}/en/services/${service.id}/`).join('\n')}
 
 Portfolio classification: Current public projects are self-initiated R&D or concept studies unless a page explicitly states otherwise. They are not presented as verified client commissions.
 
@@ -257,7 +287,7 @@ ${homeMeta.en.description}
 Public structural sources are separated from client-provided evidence. Current public portfolio pages identify self-initiated R&D or concept studies, state that external medical review is not included, and do not claim unverified clinical efficacy or client delivery.
 
 ## Services
-${capabilities.map((service) => `### ${service.title.en}\n${service.desc.en}`).join('\n\n')}
+${services.map((service) => `### ${service.title.en}\n${service.problem.en}\nService: ${SITE}/en/services/${service.id}/\nOutputs: ${service.outputs.map(output => output.en).join('; ')}\nReview: ${service.review.en}`).join('\n\n')}
 
 ## Production FAQ
 ${faqItems.map((item) => `### ${item.question.en}\n${item.answer.en}`).join('\n\n')}

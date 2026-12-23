@@ -86,7 +86,6 @@ function Card({ p, i, isMobile }: { p: Project; i: number; isMobile: boolean }) 
     <Link
       to={`/${lang}/work/${p.slug}/`}
       className={`work-card work-card--${p.size}`}
-      data-reveal
       data-cursor="View"
       aria-label={`${p.title} — ${t(p.category)} ${t(ui.work.viewAria)}`}
     >
@@ -99,6 +98,7 @@ function Card({ p, i, isMobile }: { p: Project; i: number; isMobile: boolean }) 
       )}
       <div className="work-meta">
         <span className="work-type">{t(evidence.type)}</span>
+        <span className="work-commission">{t(evidence.commission)}</span>
         <h3 className="work-title">{p.title}</h3>
         <p className="work-cat">
           {t(p.category)} · {t(p.kind)}
@@ -113,7 +113,21 @@ function Card({ p, i, isMobile }: { p: Project; i: number; isMobile: boolean }) 
 }
 
 export function SelectedWork({ reduced, isMobile }: Props) {
-  const { t } = useLang();
+  const { lang, t } = useLang();
+  const ko = lang === 'ko';
+  const [engagement, setEngagement] = useState('all');
+  const [topic, setTopic] = useState('all');
+  const engagementOptions = [
+    ['all', ko ? '전체 유형' : 'All types'],
+    ['client', 'Client Work'], ['own', 'Own R&D'], ['concept', 'Concept Study'],
+  ];
+  const topicOptions = [
+    ['all', ko ? '전체 분야' : 'All topics'],
+    ['education', 'Medical Education'], ['moa', 'MoA'], ['beauty', 'Medical Beauty'],
+  ];
+  const matchesType = (p: Project, type: string) => type === 'all' || (type === 'concept' && p.category.en === 'Concept Study') || (type === 'own' && p.category.en !== 'Concept Study');
+  const matchesTopic = (p: Project, subject: string) => subject === 'all' || (subject === 'moa' && ['molecular-intelligence', 'signal-cascade'].includes(p.slug));
+  const shown = projects.filter(p => matchesType(p, engagement) && matchesTopic(p, topic));
   const ref = useRef<HTMLElement>(null);
   useReveal(ref, !reduced);
 
@@ -123,9 +137,19 @@ export function SelectedWork({ reduced, isMobile }: Props) {
         <p className="eyebrow" data-reveal>
           {t(ui.work.eyebrow)}
         </p>
+        <h2 className="work-heading">{ko ? '작업의 성격부터 확인하세요.' : 'See what each project demonstrates.'}</h2>
+        <p className="work-status-note">{ko ? '현재 공개된 8개 작업은 자체 R&D 6개와 콘셉트 스터디 2개입니다. 고객 의뢰·납품 실적이나 외부 의료 검수 완료 사례가 아닙니다.' : 'The eight public projects are six self-initiated R&D projects and two concept studies. They are not verified client deliveries or externally medically reviewed work.'}</p>
+        <div className="work-filters" role="group" aria-label={ko ? '프로젝트 유형 필터' : 'Project type filters'}>
+          {engagementOptions.map(([id, label]) => <button type="button" key={id} aria-pressed={engagement === id} onClick={() => setEngagement(id)}>{label} <span>{projects.filter(p => matchesType(p, id)).length}</span></button>)}
+        </div>
+        <div className="work-filters" role="group" aria-label={ko ? '프로젝트 분야 필터' : 'Project topic filters'}>
+          {topicOptions.map(([id, label]) => <button type="button" key={id} aria-pressed={topic === id} onClick={() => setTopic(id)}>{label} <span>{projects.filter(p => matchesType(p, engagement) && matchesTopic(p, id)).length}</span></button>)}
+        </div>
+        <p className="work-result-count" role="status" aria-live="polite">{ko ? `${shown.length}개 작업` : `${shown.length} projects`}</p>
+        {shown.length === 0 && <div className="work-empty"><p>{ko ? '선택한 조건의 공개 사례는 아직 없습니다. 서비스 제공 범위와 실제 납품 실적은 별개입니다.' : 'No public project matches this selection. Available services are distinct from demonstrated client delivery.'}</p><Link className="ul-link" to={`/${lang}/services/`}>{ko ? '서비스 범위 확인' : 'Explore service scope'}</Link><button type="button" onClick={() => { setEngagement('all'); setTopic('all'); }}>{ko ? '필터 초기화' : 'Reset filters'}</button></div>}
       </div>
       <div className="shell work-grid">
-        {projects.map((p, i) => (
+        {shown.map((p, i) => (
           <Card key={p.title} p={p} i={i} isMobile={isMobile} />
         ))}
       </div>

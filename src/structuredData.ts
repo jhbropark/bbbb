@@ -1,7 +1,6 @@
 import type { Lang } from './i18n/lang';
 import {
     brand,
-    capabilities,
     CONTENT_LAST_MODIFIED,
     type Project,
     projectEvidence,
@@ -9,6 +8,7 @@ import {
     projectVideoMetadata,
   } from './data/brand';
 import { faqItems } from './data/faq';
+import { services } from './data/services';
 import { SITE_URL } from './seo';
 
 const ORG_ID = `${SITE_URL}/#organization`;
@@ -33,7 +33,7 @@ export function organizationNode() {
                   addressLocality: 'Seoul',
                   addressCountry: 'KR',
                 },
-          sameAs: brand.social.map((item) => item.href),
+          sameAs: brand.social.filter((item) => item.label !== 'Founder LinkedIn').map((item) => item.href),
           knowsAbout: [
                   'Medical visualization',
                   'Mechanism of action animation',
@@ -65,11 +65,12 @@ export function websiteNode() {
 }
 
 function serviceNodes(lang: Lang) {
-    return capabilities.map((service, index) => ({
+    return services.map((service) => ({
           '@type': 'Service',
-          '@id': `${SITE_URL}/#service-${index + 1}`,
+          '@id': `${SITE_URL}/${lang}/services/${service.id}/#service`,
+          url: `${SITE_URL}/${lang}/services/${service.id}/`,
           name: text(service.title, lang),
-          description: text(service.desc, lang),
+          description: text(service.problem, lang),
           provider: { '@id': ORG_ID },
           areaServed: 'Worldwide',
           availableLanguage: ['ko', 'en'],
@@ -253,15 +254,12 @@ export function entitySummary() {
           name: brand.full,
           alternateName: 'bbbb.beauty',
           canonicalUrl: SITE_URL,
-          description: {
-                  ko: '제약·바이오·메디컬 뷰티 기술을 정확하고 설득력 있는 시각 경험으로 번역하는 서울 기반 메디컬 비주얼 스튜디오.',
-                  en: 'A Seoul-based medical visualization studio translating pharma, biotech, and medical beauty technology into accurate, persuasive visual experiences.',
-                },
+          description: brand.description,
           location: brand.location,
           email: brand.email,
           languages: ['ko', 'en'],
-          services: capabilities.map((service) => ({ name: service.title, description: service.desc })),
-          sameAs: brand.social.map((item) => item.href),
+          services: services.map((service) => ({ name: service.title, description: service.problem, url: `${SITE_URL}/en/services/${service.id}/` })),
+          sameAs: brand.social.filter((item) => item.label !== 'Founder LinkedIn').map((item) => item.href),
           salesResources: brand.sales,
           evidencePolicy: {
                   ko: '공개 구조 데이터와 고객사 제공 근거를 구분하며, 확인되지 않은 임상 효능을 주장하지 않습니다.',
