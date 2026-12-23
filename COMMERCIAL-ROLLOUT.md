@@ -1,7 +1,7 @@
 # 상업 구조 개편 인수인계
 
 ## 상태
-2026-12-23 개발본. 공개 저장소 커밋·사이트 배포·소셜 프로필 변경은 아직 하지 않았다. 공개 변경 최종 확인 후에만 반영한다.
+2026-12-23 사용자의 전체 반영 승인 후 웹사이트·sales 도메인·YouTube 이름과 소개를 공개 반영했다. Instagram과 LinkedIn Company Page는 아래 보류 사항을 확인한 뒤 이어간다.
 기준 저장소: https://github.com/jhbropark/bbbb
 기준 커밋: 92c00d3f4fce14d40507a4644a8291fa12b94672
 
@@ -12,7 +12,7 @@
 - 서비스: /ko/services/, /en/services/, 각 서비스 상세 경로.
 - 서비스 ID: moa-film, patient-hcp, medical-rnd, medical-beauty, exhibition-interactive.
 - 세일즈: /ko/sales/, /en/sales/. 고객·문제·결과물·R&D 구분·진행 절차·준비 항목·FAQ.
-- 세일즈 호스트: sales.bbbb.beauty의 /, /ko/, /en/은 해당 세일즈 경로로 연결하도록 vercel.json 조건 추가. 실제 도메인의 프로젝트 연결은 배포 단계에서 확인해야 한다.
+- 세일즈 호스트: sales.bbbb.beauty의 /, /ko/, /en/은 해당 세일즈 경로로 연결하도록 vercel.json 조건 추가. 실제 sales 도메인의 루트→한국어 세일즈 페이지 연결과 한·영 페이지 HTTP 200을 확인했다.
 - 문의: 서비스 query를 안정된 ID로 전달. 필수 6개 항목, 선택 일정·예산·검수 접기. 서버에는 현지화한 서비스명을 전달한다.
 - 접수 확정: HTTP 성공만으로 완료 처리하지 않고 ok:true, status:stored, 일치하는 lead_id 확인.
 - 기존 api/brief.js는 변경하지 않았다. 운영 CRM 연결·실제 접수는 배포 후 별도 확인 대상이다.
@@ -41,3 +41,13 @@
 4. 배포 후 한·영 직접 진입·새로고침·모바일 메뉴·필터·서비스→문의·정적 SEO 확인.
 5. 테스트 모드가 실제 저장이나 메일을 만들지 않는지 검증한 경우에만 운영 dry-run 수행. 일반 허위 리드를 운영 CRM에 생성하지 않는다.
 6. 소셜은 BRAND.md 문구로 통일하되 계정·작성 권한을 확인하고 게시 후 라이브 재검증. 개인 LinkedIn 이름·프로필 이미지·핸들은 변경하지 않는다.
+
+## 공개 반영 결과 (2026-12-23)
+- 구현 커밋: b60b60c7d1684449743815fa4855cc226a006bab. 원격 25개 파일은 검수한 로컬 원본과 바이트 단위로 일치했다.
+- Vercel: bbbb 프로젝트의 Production Ready, 배포 ID 5JGaSfEXKN3WyHLwKws5gGQqJFyp. 실제 bbbb.beauty와 sales.bbbb.beauty 콘텐츠 확인.
+- 운영 브라우저 검수: 한·영 14개 경로 × 1440/390px = 28회, 모두 제목·푸터 표시 및 수평 넘침 없음. 320px에서 5개 서비스 문의 자동선택과 필수 6개 필드 확인.
+- 운영 문의 검수: qa:true, dry_run:true 요청에 HTTP 200 및 status:dry_run 응답. 중계 응답만 확인했으며 실제 리드 저장·메일 전달 성공으로 주장하지 않는다.
+- YouTube: https://www.youtube.com/@bbbb.beauty, 채널 ID UCXGrV7o-6sAulpZqRNeTFkQ. bbbb MEDICAL VISUAL 및 BRAND.md 영문 소개 반영 후 Studio 새로고침과 공개 페이지에서 확인. 핸들·이미지·업로드·기타 링크 유지.
+- Instagram [blocked]: 현재 기본 세션은 sia.haus_official. 대상 bbbb.beauty_official의 정확한 저장 로그인 없음. 다른 계정은 변경하지 않았으며 격리 Sub-profile ig-bbbb-beauty 로그인 화면 준비. 사용자가 대상 계정에 직접 로그인한 뒤 이름·소개만 반영한다.
+- LinkedIn [blocked]: 현재 관리·검색에서 해당 회사 페이지를 찾지 못해 신규 회사 페이지 양식을 미제출로 준비. 단체 규모와 단체 종류가 필수 미확인이다. 개인 프로필은 변경하지 않았고 검증되지 않은 회사 URL도 사이트에 넣지 않았다.
+- 독립 코드 검수 미완료 사실은 그대로 유지한다. QA 기록은 프로젝트 상위 qa/production-*.json에 보관한다.
