@@ -1,7 +1,7 @@
 # 상업 구조 개편 인수인계
 
 ## 상태
-2026-12-23 사용자의 전체 반영 승인 후 웹사이트·sales 도메인·YouTube 이름과 소개를 공개 반영했다. Instagram과 LinkedIn Company Page는 아래 보류 사항을 확인한 뒤 이어간다.
+2026-12-23 사용자의 전체 반영 승인 후 웹사이트·sales 도메인·YouTube 이름과 소개를 공개 반영했다. LinkedIn Company Page도 아래 후속 확인값으로 개설했으며 Instagram만 대상 계정 로그인 확인이 남았다.
 기준 저장소: https://github.com/jhbropark/bbbb
 기준 커밋: 92c00d3f4fce14d40507a4644a8291fa12b94672
 
@@ -49,5 +49,5 @@
 - 운영 문의 검수: qa:true, dry_run:true 요청에 HTTP 200 및 status:dry_run 응답. 중계 응답만 확인했으며 실제 리드 저장·메일 전달 성공으로 주장하지 않는다.
 - YouTube: https://www.youtube.com/@bbbb.beauty, 채널 ID UCXGrV7o-6sAulpZqRNeTFkQ. bbbb MEDICAL VISUAL 및 BRAND.md 영문 소개 반영 후 Studio 새로고침과 공개 페이지에서 확인. 핸들·이미지·업로드·기타 링크 유지.
 - Instagram [blocked]: 현재 기본 세션은 sia.haus_official. 대상 bbbb.beauty_official의 정확한 저장 로그인 없음. 다른 계정은 변경하지 않았으며 격리 Sub-profile ig-bbbb-beauty 로그인 화면 준비. 사용자가 대상 계정에 직접 로그인한 뒤 이름·소개만 반영한다.
-- LinkedIn [blocked]: 현재 관리·검색에서 해당 회사 페이지를 찾지 못해 신규 회사 페이지 양식을 미제출로 준비. 단체 규모와 단체 종류가 필수 미확인이다. 개인 프로필은 변경하지 않았고 검증되지 않은 회사 URL도 사이트에 넣지 않았다.
+- LinkedIn 완료: 사용자가 직원 11–50명·비상장기업으로 직접 확인했다. 표준 Company Page https://www.linkedin.com/company/bbbb-medical-visual/ (companyID 144286598)를 생성했고 이름·태그라인·소개·규모·유형·웹사이트를 공개 About 페이지 새로고침 후 검증했다. 개인 프로필은 변경하지 않았다. 회사 링크는 Company LinkedIn, 개인 링크는 Founder LinkedIn으로 분리하고 Organization.sameAs에는 회사 URL만 포함한다.
 - 독립 코드 검수 미완료 사실은 그대로 유지한다. QA 기록은 프로젝트 상위 qa/production-*.json에 보관한다.

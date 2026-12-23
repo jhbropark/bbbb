@@ -33,7 +33,7 @@ export function Footer() {
           </a>
           {brand.social.map((s) => (
             <a key={s.label} href={s.href} className="ul-link" target="_blank" rel="noreferrer noopener">
-              {s.label === 'Founder LinkedIn' ? (lang === 'ko' ? '설립자 LinkedIn' : 'Founder LinkedIn') : s.label}
+              {s.label === 'Company LinkedIn' ? (lang === 'ko' ? '회사 LinkedIn' : 'Company LinkedIn') : s.label === 'Founder LinkedIn' ? (lang === 'ko' ? '설립자 LinkedIn' : 'Founder LinkedIn') : s.label}
             </a>
           ))}
         </nav>

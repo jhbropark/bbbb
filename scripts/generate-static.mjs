@@ -77,6 +77,7 @@ const organization = {
   sameAs: [
     'https://www.instagram.com/bbbb.beauty_official/',
     'https://www.youtube.com/@bbbb.beauty',
+    'https://www.linkedin.com/company/bbbb-medical-visual/',
   ],
 };
 

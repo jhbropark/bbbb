@@ -26,6 +26,7 @@ export const brand = {
   social: [
     { label: 'Instagram', href: 'https://www.instagram.com/bbbb.beauty_official/' },
     { label: 'YouTube', href: 'https://www.youtube.com/@bbbb.beauty' },
+    { label: 'Company LinkedIn', href: 'https://www.linkedin.com/company/bbbb-medical-visual/' },
     { label: 'Founder LinkedIn', href: 'https://www.linkedin.com/in/bbbbbeauty-jay/' },
   ],
   sales: 'https://sales.bbbb.beauty/',
