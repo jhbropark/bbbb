@@ -60,6 +60,17 @@ const faqMeta = {
   },
 };
 
+const commerceMeta = {
+  services: {
+    ko: '작용 기전 필름부터 환자·의료진 교육, R&D 시각화, 메디컬 뷰티, 전시 경험까지. 필요한 자료와 결과물, 검수 조건을 확인하세요.',
+    en: 'Explore MoA films, patient and HCP education, R&D visualization, medical beauty films, and exhibition experiences, with inputs, outputs, and review conditions.',
+  },
+  sales: {
+    ko: '제약·바이오·의료·메디컬 뷰티 팀을 위한 영상·시각화 제작 안내. 결과물, R&D 구분, 준비 자료와 검수 절차를 확인하세요.',
+    en: 'A production guide for pharma, biotech, healthcare, and medical beauty teams: deliverables, R&D boundaries, source materials, and review workflows.',
+  },
+};
+
 function stripSeoHead(html) {
   return html
     .replace(/<title>[\s\S]*?<\/title>/i, '')
@@ -196,9 +207,9 @@ for (const lang of ['ko', 'en']) {
 for (const lang of ['ko', 'en']) {
   const ko = lang === 'ko';
   const commercialRoutes = [
-    { route: `/${lang}/services/`, title: `${ko ? '메디컬 비주얼 서비스' : 'Medical visual services'} | ${brand.full}`, description: brand.description[lang] },
+    { route: `/${lang}/services/`, title: `${ko ? '메디컬 비주얼 서비스' : 'Medical visual services'} | ${brand.full}`, description: commerceMeta.services[lang] },
     ...services.map(service => ({ route: `/${lang}/services/${service.id}/`, title: `${service.title[lang]} | ${brand.full}`, description: service.problem[lang] })),
-    { route: `/${lang}/sales/`, title: `${ko ? '메디컬 비주얼 프로젝트 제작 안내' : 'Medical visual project guide'} | ${brand.full}`, description: brand.description[lang] },
+    { route: `/${lang}/sales/`, title: `${ko ? '메디컬 비주얼 프로젝트 제작 안내' : 'Medical visual project guide'} | ${brand.full}`, description: commerceMeta.sales[lang] },
   ];
   for (const entry of commercialRoutes) {
     await emit(entry.route, renderDocument({
@@ -285,6 +296,13 @@ ${homeMeta.en.description}
 
 ## Evidence policy
 Public structural sources are separated from client-provided evidence. Current public portfolio pages identify self-initiated R&D or concept studies, state that external medical review is not included, and do not claim unverified clinical efficacy or client delivery.
+
+## Localized route index
+Korean services: ${SITE}/ko/services/
+English services: ${SITE}/en/services/
+Korean sales guide: ${SITE}/ko/sales/
+English sales guide: ${SITE}/en/sales/
+${services.flatMap((service) => [`- Korean service: ${SITE}/ko/services/${service.id}/`, `- English service: ${SITE}/en/services/${service.id}/`]).join("\\n")}
 
 ## Services
 ${services.map((service) => `### ${service.title.en}\n${service.problem.en}\nService: ${SITE}/en/services/${service.id}/\nOutputs: ${service.outputs.map(output => output.en).join('; ')}\nReview: ${service.review.en}`).join('\n\n')}
