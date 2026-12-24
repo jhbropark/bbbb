@@ -300,6 +300,8 @@ Public structural sources are separated from client-provided evidence. Current p
 ## Localized route index
 Korean services: ${SITE}/ko/services/
 English services: ${SITE}/en/services/
+Korean production FAQ: ${SITE}/ko/faq/
+English production FAQ: ${SITE}/en/faq/
 Korean sales guide: ${SITE}/ko/sales/
 English sales guide: ${SITE}/en/sales/
 ${services.flatMap((service) => [`- Korean service: ${SITE}/ko/services/${service.id}/`, `- English service: ${SITE}/en/services/${service.id}/`]).join("\\n")}
