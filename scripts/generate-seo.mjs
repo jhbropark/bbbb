@@ -304,7 +304,7 @@ Korean production FAQ: ${SITE}/ko/faq/
 English production FAQ: ${SITE}/en/faq/
 Korean sales guide: ${SITE}/ko/sales/
 English sales guide: ${SITE}/en/sales/
-${services.flatMap((service) => [`- Korean service: ${SITE}/ko/services/${service.id}/`, `- English service: ${SITE}/en/services/${service.id}/`]).join("\\n")}
+${services.flatMap((service) => [`- Korean service: ${SITE}/ko/services/${service.id}/`, `- English service: ${SITE}/en/services/${service.id}/`]).join("\n")}
 
 ## Services
 ${services.map((service) => `### ${service.title.en}\n${service.problem.en}\nService: ${SITE}/en/services/${service.id}/\nOutputs: ${service.outputs.map(output => output.en).join('; ')}\nReview: ${service.review.en}`).join('\n\n')}
