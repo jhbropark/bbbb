@@ -96,6 +96,15 @@ export function homeStructuredData(lang: Lang, title: string, description: strin
                       about: { '@id': ORG_ID },
                       dateModified: CONTENT_LAST_MODIFIED,
                     },
+            {
+                      '@type': 'FAQPage',
+                      '@id': `${url}#faq`,
+                      mainEntity: faqItems.map((item) => ({
+                                  '@type': 'Question',
+                                  name: text(item.question, lang),
+                                  acceptedAnswer: { '@type': 'Answer', text: text(item.answer, lang) },
+                                })),
+                    },
                   ...serviceNodes(lang),
                 ],
         };

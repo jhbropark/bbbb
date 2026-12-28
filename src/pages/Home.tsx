@@ -23,6 +23,7 @@ import { Contact } from '../components/Contact';
 import { Footer } from '../components/Footer';
 import { applySeo } from '../seo';
 import { homeStructuredData } from '../structuredData';
+import { faqItems } from '../data/faq';
 
 // Preview/deep-link aid: `?static` disables Lenis + hero pin (opt-in only).
 const FORCE_STATIC =
@@ -39,7 +40,7 @@ const introAlreadyShown =
   typeof sessionStorage !== 'undefined' && sessionStorage.getItem(INTRO_KEY) === '1';
 
 export default function Home() {
-  const { lang } = useLang();
+  const { lang, t } = useLang();
   const location = useLocation();
   const reduced = useReducedMotion() || FORCE_STATIC;
   const isMobile = useMediaQuery('(max-width: 768px)');
@@ -134,6 +135,21 @@ export default function Home() {
         <Capabilities reduced={reduced} />
         <Process reduced={reduced} />
         <StudioStatement reduced={reduced} />
+
+        <section className="shell faq-list" id="faq" aria-label={lang === 'ko' ? '자주 묻는 질문' : 'Frequently asked questions'}>
+          <p className="detail-eyebrow">FAQ</p>
+          <h2>{lang === 'ko' ? '자주 묻는 질문' : 'Frequently asked questions'}</h2>
+          {faqItems.map((item, index) => (
+            <details className="faq-item" key={item.id} open={index === 0}>
+              <summary>
+                <span>{String(index + 1).padStart(2, '0')}</span>
+                <h3>{t(item.question)}</h3>
+              </summary>
+              <p>{t(item.answer)}</p>
+            </details>
+          ))}
+        </section>
+
         <Contact reduced={reduced} />
       </main>
 
