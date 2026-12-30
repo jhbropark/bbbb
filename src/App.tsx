@@ -6,6 +6,7 @@ import NotFound from './pages/NotFound';
 import Faq from './pages/Faq';
 import Services from './pages/Services';
 import Sales from './pages/Sales';
+import Brief from './pages/Brief';
 import './styles/commerce-pages.css';
 import './styles/commerce.css';
 import { getAnalyticsConsent, initAnalytics, setAnalyticsConsent, trackEvent, trackPageView } from './analytics';
@@ -25,10 +26,15 @@ function LegacyWorkRedirect() {
 }
 
 function AnalyticsConsentBanner() {
-  const [consent, setConsent] = useState(getAnalyticsConsent());
+  const readConsent = () => {
+    try { return getAnalyticsConsent(); } catch { return 'denied' as const; }
+  };
+  const [consent, setConsent] = useState(readConsent);
 
   useEffect(() => {
-    const onConsent = () => setConsent(getAnalyticsConsent());
+    const onConsent = () => {
+      try { setConsent(getAnalyticsConsent()); } catch { setConsent('denied'); }
+    };
     window.addEventListener('bbbb-analytics-consent', onConsent);
     return () => window.removeEventListener('bbbb-analytics-consent', onConsent);
   }, []);
@@ -36,17 +42,21 @@ function AnalyticsConsentBanner() {
   if (consent !== 'unset') return null;
 
   const allow = () => {
-    setAnalyticsConsent('granted');
-    initAnalytics();
+    try {
+      setAnalyticsConsent('granted');
+      initAnalytics();
+    } catch { setConsent('denied'); }
   };
-  const deny = () => setAnalyticsConsent('denied');
+  const deny = () => {
+    try { setAnalyticsConsent('denied'); } catch { setConsent('denied'); }
+  };
 
   return (
     <aside
       aria-label="Analytics consent"
       style={{
         position: 'fixed', bottom: 16, left: 16, right: 16, zIndex: 1000,
-        display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'space-between',
+        display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between',
         padding: '14px 16px', background: '#101820', color: '#fff', borderRadius: 12,
         boxShadow: '0 8px 30px rgba(0,0,0,.18)', fontSize: 13,
       }}
@@ -65,8 +75,10 @@ function AnalyticsTracker() {
 
   useEffect(() => {
     const report = () => {
-      initAnalytics();
-      trackPageView(`${location.pathname}${location.search}`, document.title);
+      try {
+        initAnalytics();
+        trackPageView(location.pathname, document.title);
+      } catch { /* Unavailable storage must not interrupt rendering. */ }
     };
     const timer = window.setTimeout(report, 80);
     const onConsent = (event: Event) => {
@@ -84,6 +96,7 @@ function AnalyticsTracker() {
       if (!(event.target instanceof Element)) return;
       const link = event.target.closest<HTMLAnchorElement>('a');
       if (!link) return;
+      try {
       const href = link.href;
       if (href.startsWith('mailto:')) trackEvent('project_brief_open', { link_text: link.textContent?.trim() || 'email' });
       if (href.startsWith('https://sales.bbbb.beauty')) trackEvent('sales_resource_click', { link_url: href });
@@ -93,6 +106,7 @@ function AnalyticsTracker() {
       if (/\/(ko|en)\/sales\//.test(href)) trackEvent('sales_resource_click', { link_url: href });
       const inquiryService = new URL(href, window.location.origin).searchParams.get('service');
       if (inquiryService && link.hash === '#contact') trackEvent('service_inquiry_click', { service: inquiryService });
+      } catch { /* Analytics must not block a link click. */ }
     };
     document.addEventListener('click', onClick);
     return () => document.removeEventListener('click', onClick);
@@ -109,6 +123,8 @@ export default function App() {
       <AnalyticsConsentBanner />
       <Routes>
         <Route path="/" element={<Navigate to={window.location.hostname === 'sales.bbbb.beauty' ? '/ko/sales/' : '/ko/'} replace />} />
+        <Route path="/ko/brief" element={<Brief />} />
+        <Route path="/en/brief" element={<Brief />} />
         <Route path="/ko/services" element={<Services />} />
         <Route path="/en/services" element={<Services />} />
         <Route path="/ko/services/:service" element={<Services />} />

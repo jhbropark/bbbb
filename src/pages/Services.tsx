@@ -9,7 +9,7 @@ import { applySeo, SITE_URL } from '../seo';
 import '../styles/commerce-pages.css';
 
 /** Page navigation intentionally uses full localized routes, not home-only anchors. */
-export function CommerceHeader({ active }: { active: 'services' | 'sales' }) {
+export function CommerceHeader({ active }: { active?: 'services' | 'sales' }) {
   const { lang } = useLang();
   const ko = lang === 'ko';
   return (

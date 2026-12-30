@@ -2,6 +2,7 @@ import { createServer } from 'vite';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import ts from 'typescript';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
@@ -18,6 +19,23 @@ const brandModule = await vite.ssrLoadModule('/src/data/brand.ts');
 const faqModule = await vite.ssrLoadModule('/src/data/faq.ts');
 const schemaModule = await vite.ssrLoadModule('/src/structuredData.ts');
 const { services } = await vite.ssrLoadModule('/src/data/services.ts');
+// Read only literal page copy, without importing browser-only routing/animation modules.
+// This keeps full static content identical to the resource page with no duplicate translation.
+const briefSource = ts.createSourceFile('Brief.tsx', await readFile(join(ROOT, 'src/pages/Brief.tsx'), 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+function readLiteral(node) {
+  if (ts.isStringLiteral(node)) return node.text;
+  if (ts.isArrayLiteralExpression(node)) return node.elements.map(readLiteral);
+  if (ts.isObjectLiteralExpression(node)) return Object.fromEntries(node.properties.map(property => {
+    if (!ts.isPropertyAssignment(property)) throw new Error('Brief copy must use literal properties');
+    return [property.name.text, readLiteral(property.initializer)];
+  }));
+  throw new Error('Brief copy must contain only string, array and object literals');
+}
+const briefDeclaration = briefSource.statements.filter(ts.isVariableStatement)
+  .flatMap(statement => [...statement.declarationList.declarations])
+  .find(declaration => declaration.name.getText(briefSource) === 'briefCopy');
+if (!briefDeclaration?.initializer) throw new Error('Missing briefCopy');
+const briefCopy = readLiteral(briefDeclaration.initializer);
 await vite.close();
 
 const {
@@ -163,6 +181,14 @@ function faqBody(lang) {
   return `${staticHeader(lang)}<main id="main-content" class="faq-main"><section class="shell faq-hero"><p>${ko ? '프로젝트 안내' : 'Project guide'}</p><h1 class="faq-title">${ko ? '메디컬 비주얼 제작 FAQ' : 'Medical Visualization Production FAQ'}</h1><p class="faq-lead">${esc(faqMeta[lang].description)}</p><p>${ko ? '최종 수정' : 'Last updated'} · ${CONTENT_LAST_MODIFIED}</p></section><section class="shell faq-list">${faqItems.map((item, index) => `<article class="faq-item"><h2>${String(index + 1).padStart(2, '0')} · ${esc(value(item.question, lang))}</h2><p>${esc(value(item.answer, lang))}</p></article>`).join('')}</section><section class="shell faq-cta"><h2>${ko ? '프로젝트 조건을 알려주세요.' : 'Tell us what the project needs.'}</h2><p><a href="/${lang}/#contact">${ko ? '프로젝트 브리프 작성' : 'Write a project brief'}</a></p></section></main>${staticFooter(lang)}`;
 }
 
+function briefBody(lang) {
+  const text = briefCopy[lang];
+  const pdf = `/resources/medical-visual-brief-${lang}.pdf`;
+  const download = (label) => `<a class="brief-download" href="${pdf}" download>${esc(label)}</a>`;
+  const topics = text.topics.map(([name, question, prompt, example]) => `<article class="brief-topic"><div><h3>${esc(name)}</h3><p>${esc(question)}</p></div><dl><div><dt>${esc(text.prompt)}</dt><dd>${esc(prompt)}</dd></div><div><dt>${esc(text.example)}</dt><dd>${esc(example)}</dd></div></dl></article>`).join('');
+  return `<div class="commerce-page brief-page">${staticHeader(lang)}<main id="main-content"><section class="shell brief-hero"><div><h1>${esc(text.title)}</h1><p class="brief-intro">${esc(text.intro)}</p><div class="brief-actions">${download(text.download)}<p>${esc(text.free)}</p></div></div><aside class="brief-sheet"><h2>${esc(text.preview)}</h2><ul>${text.topics.map(([name]) => `<li>${esc(name)}</li>`).join('')}</ul></aside></section><section class="shell brief-guide"><div class="brief-guide-head"><h2>${esc(text.heading)}</h2><p>${esc(text.instruction)}</p></div>${topics}</section><aside class="shell brief-boundaries"><div><h2>${esc(text.noteTitle)}</h2><p>${esc(text.note)}</p></div><div><p>${esc(text.disclaimer)}</p><p>${esc(text.evidence)}</p></div></aside><section class="shell brief-closing"><h2>${esc(text.consultTitle)}</h2><div><p>${esc(text.consult)}</p><a class="brief-consult" href="${SITE}/${lang}/#contact">${esc(text.consultCta)}</a><div class="brief-repeat">${download(text.again)}</div></div></section></main>${staticFooter(lang)}</div>`;
+}
+
 async function emit(route, html) {
   const dir = route === '/' ? DIST : join(DIST, route.replace(/^\//, '').replace(/\/$/, ''));
   await mkdir(dir, { recursive: true });
@@ -177,6 +203,15 @@ for (const lang of ['ko', 'en']) {
     lang,
     schema: homeStructuredData(lang, meta.title, meta.description),
     body: homeBody(lang),
+  }));
+
+  const brief = briefCopy[lang];
+  const briefPath = `/${lang}/brief/`;
+  await emit(briefPath, renderDocument({
+    title: `${brief.title} | ${brand.full}`, description: brief.description, path: briefPath, lang,
+    image: '/assets/logo.png',
+    schema: { '@context': 'https://schema.org', '@type': 'WebPage', name: brief.title, description: brief.description, url: `${SITE}${briefPath}`, inLanguage: lang },
+    body: briefBody(lang),
   }));
 
   const faq = faqMeta[lang];
@@ -228,7 +263,7 @@ await writeFile(join(DIST, '404.html'), noIndexHtml);
 
 const urls = [];
 for (const lang of ['ko', 'en']) {
-  urls.push(`/${lang}/`, `/${lang}/faq/`, `/${lang}/services/`, `/${lang}/sales/`);
+  urls.push(`/${lang}/`, `/${lang}/faq/`, `/${lang}/services/`, `/${lang}/sales/`, `/${lang}/brief/`);
   for (const service of services) urls.push(`/${lang}/services/${service.id}/`);
   for (const project of projects) urls.push(`/${lang}/work/${project.slug}/`);
 }
@@ -272,6 +307,9 @@ English site: ${SITE}/en/
 Korean production FAQ: ${SITE}/ko/faq/
 English production FAQ: ${SITE}/en/faq/
 Sales resources: ${brand.sales}
+Korean ungated one-page project brief: ${SITE}/ko/brief/
+English ungated one-page project brief: ${SITE}/en/brief/
+The briefing PDF requires no personal information. It is a general production-planning aid, not medical advice or evidence of medical review, efficacy or molecular accuracy.
 Contact: ${brand.email}
 
 Core services:
@@ -304,6 +342,10 @@ Korean production FAQ: ${SITE}/ko/faq/
 English production FAQ: ${SITE}/en/faq/
 Korean sales guide: ${SITE}/ko/sales/
 English sales guide: ${SITE}/en/sales/
+Korean ungated project brief: ${SITE}/ko/brief/
+English ungated project brief: ${SITE}/en/brief/
+Brief PDF files: ${SITE}/resources/medical-visual-brief-ko.pdf and ${SITE}/resources/medical-visual-brief-en.pdf
+The one-page brief covers audience, message, evidence, claim boundaries and reviewers, channel specifications, and deliverables/timeline/scope. No personal information is required. This is a general production-planning aid, not medical advice; it does not guarantee medical review, clinical efficacy or molecular accuracy.
 ${services.flatMap((service) => [`- Korean service: ${SITE}/ko/services/${service.id}/`, `- English service: ${SITE}/en/services/${service.id}/`]).join("\n")}
 
 ## Services
