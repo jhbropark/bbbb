@@ -53,7 +53,7 @@ export default function Home() {
   useEffect(() => {
     const ko = lang === 'ko';
     const title = ko
-      ? 'bbbb MEDICAL VISUAL — 의학을 이해하는 언어로'
+      ? 'bbbb MEDICAL VISUAL — 의학을 이해하기 쉬운 언어로'
       : 'bbbb MEDICAL VISUAL — Medicine, Made Visible';
     const description = brand.description[lang];
     applySeo({

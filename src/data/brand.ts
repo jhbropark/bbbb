@@ -22,7 +22,7 @@ export const brand = {
   email: 'im@bbbb.beauty',
   location: { ko: '대한민국 서울', en: 'Seoul, South Korea' } as L,
   sloganEn: 'MEDICINE, MADE VISIBLE.',
-  sloganKo: ['의학을,', '이해하는 언어로 옮깁니다.'],
+  sloganKo: ['의학을,', '이해하기 쉬운 언어로 옮깁니다.'],
   social: [
     { label: 'Instagram', href: 'https://www.instagram.com/bbbb.beauty_official/' },
     { label: 'YouTube', href: 'https://www.youtube.com/@bbbb.beauty' },
@@ -136,12 +136,12 @@ export const projects: Project[] = [
         pdb: 'PDB 4OO8',
         name: { ko: 'SpCas9–가이드 RNA–표적 DNA', en: 'SpCas9–sgRNA–target DNA' },
         note: {
-          ko: 'Nishimasu 외(2014)가 규명한 Streptococcus pyogenes Cas9와 가이드 RNA·표적 DNA의 복합체 구조. Cas9의 인식·절단 메커니즘을 이 좌표에서 참고합니다.',
+          ko: 'Nishimasu 외(2014)가 규명한 Streptococcus pyogenes Cas9와 가이드 RNA·표적 DNA의 복합체 구조. Cas9의 인식·절단 메커니즘을 표현할 때 이 구조의 좌표를 참고합니다.',
           en: 'The Streptococcus pyogenes Cas9 complex with guide RNA and target DNA solved by Nishimasu et al. (2014). We reference Cas9’s recognition and cleavage mechanism from these coordinates.',
         },
       },
       alphafold: {
-        ko: 'AlphaFold-Multimer와 AlphaFold3(2024)로 Cas 변이체·염기교정 효소(base editor) 등 아직 결정화되지 않은 복합체의 형태를 예측 참고해 확장합니다.',
+        ko: 'AlphaFold-Multimer와 AlphaFold3(2024)가 예측한 Cas 변이체·염기교정 효소(base editor) 등 아직 결정화되지 않은 복합체의 구조를 참고해 시각화 범위를 넓힙니다.',
         en: 'We extend the work by referencing AlphaFold-Multimer and AlphaFold3 (2024) predictions of not-yet-crystallized complexes such as Cas variants and base editors.',
       },
       approach: {
@@ -156,7 +156,7 @@ export const projects: Project[] = [
     category: { ko: '메디컬 비주얼라이제이션', en: 'Medical Visualization' },
     kind: { ko: '나노의학', en: 'Nanomedicine' },
     intent: {
-      ko: '나노 스케일 약물 전달을 이해하는 시각 언어로.',
+      ko: '나노 스케일의 약물 전달 과정을 이해하기 쉬운 시각 언어로.',
       en: 'A visual language for understanding nanoscale drug delivery.',
     },
     media: 'video',
@@ -191,7 +191,7 @@ export const projects: Project[] = [
   {
     slug: 'cellular-defense',
     title: 'Cellular Defense',
-    category: { ko: '컨셉 스터디', en: 'Concept Study' },
+    category: { ko: '콘셉트 스터디', en: 'Concept Study' },
     kind: { ko: '면역항암', en: 'Immuno-Oncology' },
     intent: {
       ko: '면역항암의 긴장과 리듬을 담은 습작.',
@@ -205,7 +205,7 @@ export const projects: Project[] = [
       year: '2024',
       discipline: { ko: '면역항암', en: 'Immuno-Oncology' },
       overview: {
-        ko: '면역세포와 종양세포 사이의 인식과 회피, 그리고 체크포인트 차단이 만드는 긴장과 리듬을 담은 컨셉 습작입니다.',
+        ko: '면역세포와 종양세포 사이의 인식과 회피, 그리고 체크포인트 차단이 만드는 긴장과 리듬을 담은 콘셉트 습작입니다.',
         en: 'A concept study capturing recognition and evasion between immune and tumor cells, and the tension and rhythm created by checkpoint blockade.',
       },
       structure: {
@@ -243,7 +243,7 @@ export const projects: Project[] = [
       year: '2024',
       discipline: { ko: '재생의학', en: 'Regenerative Medicine' },
       overview: {
-        ko: '조직 재생과 바이오프린팅이 기대는 세포외기질(ECM)의 골격 — 콜라겐 섬유의 결과 직조를 정밀한 장면으로 설계했습니다.',
+        ko: '조직 재생과 바이오프린팅이 기대는 세포외기질(ECM)의 골격 — 콜라겐 섬유의 결, 그리고 섬유가 서로 얽히는 모습을 정밀한 장면으로 설계했습니다.',
         en: 'The extracellular-matrix (ECM) scaffold that tissue regeneration and bioprinting rely on — we design the grain and weave of collagen fibers as precise scenes.',
       },
       structure: {
@@ -259,7 +259,7 @@ export const projects: Project[] = [
         en: 'We reference both the strengths and the limits of AlphaFold in predicting structural proteins with repetitive sequences, such as collagen and elastin.',
       },
       approach: {
-        ko: '섬유 다발의 결과 층, 성장·직조되는 방향성 모션을 중심 언어로 씁니다.',
+        ko: '섬유 다발의 결, 층 구조, 섬유가 자라고 얽히는 방향을 움직임으로 표현합니다.',
         en: 'The grain and layering of fiber bundles, and directional motion of growth and weaving, are the core language.',
       },
     },
@@ -267,7 +267,7 @@ export const projects: Project[] = [
   {
     slug: 'signal-cascade',
     title: 'Signal Cascade',
-    category: { ko: '컨셉 스터디', en: 'Concept Study' },
+    category: { ko: '콘셉트 스터디', en: 'Concept Study' },
     kind: { ko: '약물 작용 기전', en: 'Drug Mechanism' },
     intent: {
       ko: '약물 신호 전달을 빛의 연쇄로 시각화.',
@@ -288,7 +288,7 @@ export const projects: Project[] = [
         pdb: 'PDB 2RH1',
         name: { ko: 'β2-아드레날린 수용체', en: 'β2-adrenergic receptor' },
         note: {
-          ko: '최초로 고해상도로 규명된 인간 GPCR 구조. 수많은 약물이 겨냥하는 막관통 수용체 계열의 대표 좌표입니다.',
+          ko: '고해상도로 처음 규명된 인간 GPCR 구조. 수많은 약물이 겨냥하는 막관통 수용체 계열의 대표 좌표입니다.',
           en: 'The first human GPCR solved at high resolution — a landmark set of coordinates for the transmembrane receptor family that so many drugs target.',
         },
       },

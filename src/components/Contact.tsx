@@ -90,7 +90,7 @@ export function Contact({ reduced }: { reduced: boolean }) {
             {t(ui.contact.direct)} · {brand.email}
           </a>
           <ol className="inquiry-next"><li>{ko ? '브리프 확인: 목표·근거 자료·사용 채널을 읽습니다.' : 'Brief review: we read the goal, evidence and intended channels.'}</li><li>{ko ? '범위 협의: 결과물·일정·검수 담당자를 정합니다.' : 'Scope discussion: we agree outputs, schedule and reviewers.'}</li><li>{ko ? '맞춤 제안: 제작 범위와 견적을 검토한 뒤 착수합니다.' : 'Tailored proposal: production starts after scope and quotation agreement.'}</li></ol>
-          <p className="brief-note">{ko ? '문의만으로 계약이나 비용이 발생하지 않습니다. 민감한 환자 정보·미공개 임상 자료는 이 폼에 입력하지 마세요.' : 'An inquiry does not create a contract or a charge. Do not include patient data or confidential clinical materials in this form.'}</p>
+          <p className="brief-note">{ko ? '문의만으로 계약이 체결되거나 비용이 발생하지 않습니다. 민감한 환자 정보·미공개 임상 자료는 이 폼에 입력하지 마세요.' : 'An inquiry does not create a contract or a charge. Do not include patient data or confidential clinical materials in this form.'}</p>
         </div>
 
         <form className="brief-form" onSubmit={submit} onFocus={markFormStart} data-reveal>

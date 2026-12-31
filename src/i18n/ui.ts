@@ -13,7 +13,7 @@ export const ui = {
   hero: {
     eyebrow: { ko: '메디컬 비주얼 스튜디오 · 서울', en: 'MEDICAL VISUALIZATION STUDIO · SEOUL' } as L,
     sub: {
-      ko: '복잡한 의학과 치료 원리를 이해하고 신뢰하는 이미지로 만듭니다.',
+      ko: '복잡한 의학 지식과 치료 원리를 이해하기 쉽고 신뢰할 수 있는 이미지로 표현합니다.',
       en: 'We turn complex medicine into images people can understand and trust.',
     } as L,
     viewWork: { ko: '작업 보기', en: 'VIEW WORK' } as L,
@@ -21,7 +21,7 @@ export const ui = {
     scroll: { ko: '스크롤', en: 'Scroll' } as L,
     // Stage 0 is the lead (headline + CTAs); the rest are scroll lines.
     stages: [
-      { ko: ['의학을,', '이해하는 언어로 옮깁니다.'], en: ['MEDICINE,', 'MADE VISIBLE.'], lead: true },
+      { ko: ['의학을,', '이해하기 쉬운 언어로 옮깁니다.'], en: ['MEDICINE,', 'MADE VISIBLE.'], lead: true },
       { ko: ['복잡함에서', '명료함으로.'], en: ['FROM COMPLEXITY', 'TO CLARITY.'] },
       { ko: ['진단에서', '이해로.'], en: ['FROM DIAGNOSIS', 'TO UNDERSTANDING.'] },
       { ko: ['연구에서', '신뢰로.'], en: ['FROM RESEARCH', 'TO TRUST.'] },

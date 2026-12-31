@@ -19,7 +19,7 @@ const projects = [
 
 const home = {
   ko: {
-    title: 'bbbb MEDICAL VISUAL — 의학을 이해하는 언어로',
+    title: 'bbbb MEDICAL VISUAL — 의학을 이해하기 쉬운 언어로',
     description: '제약·바이오·메디컬 뷰티 기술을 명료하고 신뢰할 수 있는 시각 경험으로 번역하는 메디컬 비주얼 스튜디오.',
   },
   en: {

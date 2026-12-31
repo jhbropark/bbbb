@@ -58,7 +58,7 @@ export const faqItems: FaqItem[] = [
       en: 'How is project cost determined?',
     },
     answer: {
-      ko: '영상 길이와 장면 수, 3D·시뮬레이션 난이도, 과학 리서치 범위, 수정·검수 횟수, 납품 규격과 사용 범위에 따라 맞춤 견적합니다. 문의 브리프의 1천만원 미만, 1천만–3천만원, 3천만–5천만원, 5천만원 이상 항목은 상담을 위한 예산 구간이며 고정 판매가가 아닙니다.',
+      ko: '영상 길이와 장면 수, 3D·시뮬레이션 난이도, 과학 리서치 범위, 수정·검수 횟수, 납품 규격과 사용 범위에 따라 견적을 산정합니다. 문의 브리프의 1천만 원 미만, 1천만–3천만 원, 3천만–5천만 원, 5천만 원 이상 항목은 상담을 위한 예산 구간이며 고정 판매가가 아닙니다.',
       en: 'Quotes are based on runtime and scene count, 3D or simulation complexity, scientific research scope, revision and review rounds, delivery formats, and usage scope. The brief’s ranges of under KRW 10M, KRW 10M–30M, KRW 30M–50M, and KRW 50M+ are planning bands, not fixed prices.',
     },
   },

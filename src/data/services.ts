@@ -50,7 +50,7 @@ export const services: Service[] = [
       { ko: '검증된 교육 자료, 용어집, 기존 발표 자료', en: 'Validated educational sources, terminology, and existing presentations' },
       { ko: '전문가 검수 담당자 및 환자용 표현 기준', en: 'Expert reviewers and patient-facing language requirements' },
     ],
-    review: { ko: '교육 자료는 개별 진단·치료 조언을 대체하지 않습니다. 환자용 이해도와 의료진용 전문성을 나눠 검토하고, 번역·의학 표현의 승인 범위를 사전에 정합니다.', en: 'Educational materials do not replace individual diagnosis or treatment advice. Patient readability and HCP-level detail are reviewed separately, with translation and medical sign-off responsibilities agreed in advance.' },
+    review: { ko: '교육 자료는 개별 진단·치료 조언을 대체하지 않습니다. 환자용 자료는 이해하기 쉬운지, 의료진용 자료는 전문성이 충분한지 각각 검토하고, 번역·의학 표현의 승인 범위를 사전에 정합니다.', en: 'Educational materials do not replace individual diagnosis or treatment advice. Patient readability and HCP-level detail are reviewed separately, with translation and medical sign-off responsibilities agreed in advance.' },
   },
   {
     id: 'medical-rnd',

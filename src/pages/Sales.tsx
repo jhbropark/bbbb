@@ -89,7 +89,7 @@ export default function Sales() {
           <div>
             <p className="commerce-kicker">{ko ? '문의 전 준비' : 'Before you inquire'}</p>
             <h2 id="sales-next-title">{ko ? '정해진 것과\n아직 모르는 것을 함께.' : 'Tell us what is decided.\nAnd what is still open.'}</h2>
-            <p>{ko ? '완성된 브리프가 없어도 됩니다. 아래 내용을 아는 만큼 적어주세요. 기밀·개인 의료 자료는 첫 문의에 첨부하지 말고 안전한 공유 방법을 먼저 협의해주세요.' : 'A finished brief is not required. Share what you know below. Do not attach confidential or personal medical records to an initial inquiry; agree a secure sharing method first.'}</p>
+            <p>{ko ? '완성된 브리프가 없어도 됩니다. 아래 내용을 아는 만큼 적어 주세요. 기밀·개인 의료 자료는 첫 문의에 첨부하지 말고 안전한 공유 방법을 먼저 협의해 주세요.' : 'A finished brief is not required. Share what you know below. Do not attach confidential or personal medical records to an initial inquiry; agree a secure sharing method first.'}</p>
           </div>
           <div className="commerce-next-form">
             <ul className="commerce-checklist">
