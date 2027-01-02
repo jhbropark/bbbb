@@ -8,6 +8,18 @@ import { useLang } from '../i18n/lang';
 import { ui } from '../i18n/ui';
 import { createEventId, createLeadId, getCampaignParams, getFlowId, trackEvent } from '../analytics';
 
+// Keep restoration data out of the DOM, navigation, and analytics.
+function moaReference(search: string, hash: string) {
+  if (hash !== '#contact' || new URLSearchParams(search).get('service') !== 'moa-film') return;
+  try {
+    const ref = window.sessionStorage.getItem('kit.ref.v2');
+    const at = window.sessionStorage.getItem('kit.ref.at.v2');
+    if (!ref || !/^[0-9a-f]{32}$/.test(ref) || !at || !/^\d{13}$/.test(at)) return;
+    const age = Date.now() - Number(at);
+    if (age >= 0 && age < 30 * 60_000) return { kit_ref: ref, kit_ref_at: at };
+  } catch { /* Storage is optional; never block a brief. */ }
+}
+
 export function Contact({ reduced }: { reduced: boolean }) {
   const { lang, t } = useLang();
   const ref = useRef<HTMLElement>(null);
@@ -56,7 +68,12 @@ export function Contact({ reduced }: { reduced: boolean }) {
     trackEvent('lead_intent', { lead_id: leadId, event_id: eventId, flow_id: flowId, language: lang, deliverable: payload.deliverable, budget_range: payload.budget, review_plan: payload.review });
     setSubmitState('sending');
     try {
-      const response = await fetch('/api/brief', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
+      const kit = moaReference(location.search, location.hash);
+      const response = await fetch('/api/brief', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        ...(kit && { mode: 'same-origin' as const }),
+        body: JSON.stringify({ ...payload, ...kit }),
+      });
       if (!response.ok) throw new Error('brief_submit_failed');
       const accepted = await response.json();
       if (accepted.ok !== true || accepted.status !== 'stored' || accepted.lead_id !== leadId) throw new Error('brief_not_confirmed');

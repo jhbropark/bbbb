@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 const RATE_WINDOW_MS = 60 * 60 * 1000;
 const RATE_LIMIT = 5;
 const MAX_BODY_BYTES = 24 * 1024;
@@ -30,6 +32,20 @@ function safeOrigin(value) {
 function email(value) {
   const result = text(value, 254).toLowerCase();
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(result) ? result : '';
+}
+
+// inbound_leads persists utm_campaign, not utm_content. This marker is
+// only a candidate for ledger reconciliation, never a confirmed conversion.
+function crmCampaign(data, now, crmUrl, qa) {
+  const campaign = text(data.utm_campaign, 160).replace(/(?:^|\|)kit:.*$/, '');
+  if (qa || crmUrl !== 'https://crm.bbbb.beauty' || campaign.length > 123) return campaign;
+  const { kit_ref: ref, kit_ref_at: at } = data;
+  if (typeof ref !== 'string' || !/^[0-9a-f]{32}$/.test(ref) ||
+      typeof at !== 'string' || !/^\d{13}$/.test(at)) return campaign;
+  const age = now - Number(at);
+  if (age < 0 || age >= 30 * 60_000) return campaign;
+  const id = createHash('sha256').update(ref).digest('hex').slice(0, 32);
+  return (campaign ? campaign + '|' : '') + 'kit:' + id;
 }
 
 function clientIp(req) {
@@ -96,8 +112,10 @@ export default async function handler(req, res) {
   const ingestToken = String(process.env.BBBB_CRM_INGEST_TOKEN || '');
   if (!crmUrl || !ingestToken) return send(res, 503, { ok: false, error: 'crm_not_configured' });
 
+  const campaign = crmCampaign(data, now, crmUrl, qaDryRun);
   const crmResponse = await fetch(crmUrl + '/api/public/leads', {
     method: 'POST',
+    ...(campaign.includes('kit:') && { redirect: 'error' }),
     headers: { 'content-type': 'application/json', 'x-bbbb-ingest-token': ingestToken },
     body: JSON.stringify({
       lead_id: leadId, event_id: eventId, flow_id: flowId, source_site: 'bbbb.beauty', language, organization,
@@ -105,7 +123,7 @@ export default async function handler(req, res) {
       channel, timeline, budget, review, message,
       landing_page: safePath(data.landing_page), referrer: safeOrigin(data.referrer),
       utm_source: text(data.utm_source, 120), utm_medium: text(data.utm_medium, 120),
-      utm_campaign: text(data.utm_campaign, 160), utm_content: text(data.utm_content, 160),
+      utm_campaign: campaign, utm_content: text(data.utm_content, 160),
       source: qaDryRun ? 'aside-qa' : 'bbbb.beauty', is_qa: qaDryRun, dry_run: dryRun,
     }),
   });
