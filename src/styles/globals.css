@@ -333,28 +333,19 @@ ol {
   gap: 2rem;
 }
 .hdr-brand {
-  display: flex;
-  flex-direction: column;
-  line-height: 0.92;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  flex-shrink: 0;
   white-space: nowrap;
 }
 .hdr-brand-main {
   font-family: var(--font-display);
+  font-size: clamp(1.75rem, 1.5rem + 0.6vw, 2.125rem);
   font-weight: 800;
-  letter-spacing: 0.005em;
-  font-size: 1.25rem;
-}
-.hdr-logo {
-  height: 21px;
-  width: auto;
-  display: block;
-}
-.hdr-brand-sub {
-  font-size: 0.56rem;
-  font-weight: 600;
-  letter-spacing: 0.34em;
-  opacity: 0.72;
-  margin-top: 2px;
+  letter-spacing: -0.055em;
+  line-height: 1;
+  color: inherit;
 }
 .hdr-nav {
   display: flex;

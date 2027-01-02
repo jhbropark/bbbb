@@ -137,7 +137,7 @@ function renderDocument({ title, description, path, lang, type, image, schema, b
 }
 
 function staticHeader(lang) {
-  return `<header class="header header-scrolled"><a class="hdr-brand" href="/${lang}/"><img class="hdr-logo" src="/assets/logo.png" alt="" /><span class="hdr-brand-sub">${esc(brand.full)}</span></a><nav class="hdr-nav"><a class="hdr-link" href="/${lang}/services/">${lang === 'ko' ? '서비스' : 'Services'}</a><a class="hdr-link" href="/${lang}/#work">${lang === 'ko' ? '작업' : 'Work'}</a><a class="hdr-link" href="/${lang}/faq/">FAQ</a><a class="hdr-link" href="/${lang}/sales/">${lang === 'ko' ? '세일즈 자료' : 'Sales resources'}</a><a class="hdr-link" href="/${lang}/#contact">${lang === 'ko' ? '연락' : 'Contact'}</a></nav></header>`;
+  return `<header class="header header-scrolled"><a class="hdr-brand" href="/${lang}/"><span class="hdr-brand-main">bbbb</span></a><nav class="hdr-nav"><a class="hdr-link" href="/${lang}/services/">${lang === 'ko' ? '서비스' : 'Services'}</a><a class="hdr-link" href="/${lang}/#work">${lang === 'ko' ? '작업' : 'Work'}</a><a class="hdr-link" href="/${lang}/faq/">FAQ</a><a class="hdr-link" href="/${lang}/sales/">${lang === 'ko' ? '세일즈 자료' : 'Sales resources'}</a><a class="hdr-link" href="/${lang}/#contact">${lang === 'ko' ? '연락' : 'Contact'}</a></nav></header>`;
 }
 
 function staticFooter(lang) {

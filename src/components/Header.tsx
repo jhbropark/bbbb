@@ -59,8 +59,7 @@ export function Header() {
       </a>
       <div className="hdr-inner">
         <a href={`/${lang}/#main-content`} className="hdr-brand" onClick={go('#main-content')} aria-label={`${brand.full} home`}>
-          <img className="hdr-logo" src="/assets/logo.png" alt="" />
-          <span className="hdr-brand-sub">{brand.suffix}</span>
+          <span className="hdr-brand-main">{brand.name}</span>
         </a>
 
         <nav className="hdr-nav" aria-label="Primary">

@@ -36,5 +36,5 @@
 .brief-repeat .brief-download { background:transparent; color:#000; border-color:var(--brief-rule); }
 .brief-repeat .brief-download:hover { border-color:#000; }
 @media(max-width:800px) { .brief-hero,.brief-guide-head,.brief-topic,.brief-boundaries,.brief-closing { grid-template-columns:minmax(0,1fr); gap:1.75rem; } .brief-hero h1 { max-width:22ch; } .brief-sheet { max-width:40rem; } .brief-guide-head { margin-bottom:2rem; } }
-@media(max-width:420px) { .brief-hero h1 { font-size:2.2rem; } .brief-actions { align-items:stretch; } .brief-download { width:100%; padding-inline:1rem; } .brief-topic { padding-block:2rem; } .brief-page .commerce-header .hdr-brand-sub { font-size:.56rem; } }
+@media(max-width:420px) { .brief-hero h1 { font-size:2.2rem; } .brief-actions { align-items:stretch; } .brief-download { width:100%; padding-inline:1rem; } .brief-topic { padding-block:2rem; } }
 @media(prefers-reduced-motion:reduce) { .brief-page *, .brief-page *::before, .brief-page *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }

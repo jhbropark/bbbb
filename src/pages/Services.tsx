@@ -15,8 +15,7 @@ export function CommerceHeader({ active }: { active?: 'services' | 'sales' }) {
   return (
     <header className="commerce-header shell">
       <Link to={mainSitePath(lang)} className="hdr-brand" aria-label={`${brand.full} ${ko ? '홈' : 'home'}`}>
-        <img className="hdr-logo" src="/assets/logo.png" alt={brand.name} />
-        <span className="hdr-brand-sub">{brand.suffix}</span>
+        <span className="hdr-brand-main">{brand.name}</span>
       </Link>
       <nav className="commerce-nav" aria-label={ko ? '주요 메뉴' : 'Main navigation'}>
         <Link to={mainSitePath(lang)}>{ko ? '홈' : 'Home'}</Link>

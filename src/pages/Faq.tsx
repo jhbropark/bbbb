@@ -34,8 +34,7 @@ export default function Faq() {
     <div className="faq-page">
       <header className="detail-bar">
         <Link to={`/${lang}/`} className="hdr-brand" aria-label={`${brand.full} home`}>
-          <img className="hdr-logo" src="/assets/logo.png" alt="" />
-          <span className="hdr-brand-sub">{brand.suffix}</span>
+          <span className="hdr-brand-main">{brand.name}</span>
         </Link>
         <div className="detail-bar-right">
           <Link to={`/${lang}/`} className="ul-link detail-back">
