@@ -15,6 +15,7 @@ export function ServiceEntry() {
           <h2 id="service-entry-title">{ko ? '필요한 장면을\n함께 정합니다.' : 'Define the scene\nyou need.'}</h2>
           <p>{ko ? '질환, 치료, 연구, 제품. 누구에게 무엇을 전달할지에 따라 제작 방식이 달라집니다.' : 'Disease, therapy, research, or a product. The audience and the message determine how we make it visible.'}</p>
           <Link className="commerce-text-link" to={`/${lang}/services/`}>{ko ? '전체 서비스 보기' : 'Explore all services'}</Link>
+          {!ko && <div><a className="commerce-text-link" href="#moa-storyboard">Preview a 3-scene MoA storyboard</a></div>}
         </div>
         <ul className="service-entry-paths">
           {serviceProblemPaths.map((path) => {

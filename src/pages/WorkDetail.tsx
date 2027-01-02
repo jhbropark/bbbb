@@ -294,6 +294,9 @@ export default function WorkDetail() {
               <span>{t(ui.detail.startProject)}</span>
               <ArrowRight className="btn-ico" size={18} strokeWidth={2} />
             </Link>
+            {lang === 'en' && (
+              <Link className="btn btn-line" to="/en/#moa-storyboard">Preview a 3-scene MoA storyboard</Link>
+            )}
             <Link className="btn btn-line" to={`/${lang}/#work`}>
               {t(ui.detail.backToWork)}
             </Link>

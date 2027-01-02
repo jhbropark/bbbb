@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { brand } from '../data/brand';
 import { ServiceEntry } from '../components/ServiceEntry';
+import { MoaStoryboard } from '../components/MoaStoryboard';
 import '../styles/commerce-pages.css';
 import '../styles/commerce.css';
 import { useLocation } from 'react-router-dom';
@@ -106,11 +107,11 @@ export default function Home() {
       ScrollTrigger.refresh();
       const hash = window.location.hash;
       if (hash.length > 1) {
-        document.querySelector(hash)?.scrollIntoView({ behavior: 'auto', block: 'start' });
+        document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'auto', block: 'start' });
       }
     }, 160);
     return () => window.clearTimeout(t);
-  }, [loaderGone, heroEnabled]);
+  }, [loaderGone, heroEnabled, location.hash, lang]);
 
   // KO and EN text wrap to different heights — recalc pins/triggers on switch.
   useEffect(() => {
@@ -128,6 +129,7 @@ export default function Home() {
       <main id="main-content">
         <HeroVideo enabled={heroEnabled} isMobile={isMobile} />
         <ServiceEntry />
+        {lang === 'en' && <MoaStoryboard />}
         <TranslationManifesto reduced={reduced} />
         <SelectedWork reduced={reduced} isMobile={isMobile} />
         <TranslationFramework reduced={reduced} />

@@ -1,0 +1,43 @@
+.moa-kit { background: var(--paper-2); padding-block: clamp(3rem, 6vw, 7rem); scroll-margin-top: 5rem; }
+.moa-intro h2, #kit-template h2 { font-size: clamp(1.8rem, 3.3vw, 3.2rem); margin-block: 1rem; }
+.moa-note { color: var(--ink-2); max-width: 65ch; }
+.moa-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; margin-top: 1.5rem; }
+.moa-controls label, .moa-fields label { display: grid; gap: .4rem; font-size: .86rem; font-weight: 600; }
+.moa-controls select, .moa-fields textarea {
+  width: 100%; min-width: 0; min-height: 52px; padding: .75rem; border-radius: 2px;
+  border: 1px solid var(--silver); background: white; color: var(--ink);
+  font: 400 1rem/1.5 var(--font-body);
+}
+.moa-controls select { padding-right: 2.5rem; }
+.moa-fields textarea { resize: vertical; }
+.moa-fields textarea::placeholder { color: var(--ink-2); }
+.moa-frames, .moa-fields {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(1rem, 3vw, 3rem); row-gap: 1rem; margin-block: 1.5rem;
+}
+.moa-frames svg { display: block; width: 100%; background: var(--paper); margin-bottom: 1.2rem; }
+.moa-frames p { margin-top: .5rem; color: var(--ink-2); }
+.moa-frames, .moa-row { padding-top: 1.5rem; border-top: 1px solid var(--line-2); }
+.moa-project { display: inline-flex; align-items: center; min-height: 44px; margin-top: 1rem; color: var(--accent); text-decoration: underline; text-underline-offset: .25em; }
+#kit-template { margin-top: 3rem; scroll-margin-top: 7rem; }
+.moa-paper { display: none; }
+@media screen and (max-width: 760px) {
+  .moa-frames, .moa-fields { grid-template-columns: minmax(0, 1fr); }
+  .moa-controls > * { width: 100%; justify-content: center; }
+}
+@media print {
+  body:has(#kit-template) { overflow: visible; background: white; }
+  body:has(#kit-template) > :not(#root), #root:has(#kit-template) > :not(main),
+  main:has(#kit-template) > :not(.moa-kit), .moa-kit:has(#kit-template) > .shell > :not(#kit-template),
+  #kit-template :is(button, textarea, .moa-note) { display: none !important; }
+  .moa-kit:has(#kit-template), .moa-kit:has(#kit-template) > .shell, #kit-template { margin: 0; padding: 0; background: white; }
+  #kit-template h2 { font-size: 20pt; margin-block: 5pt; }
+  .moa-row { break-inside: avoid; padding-top: 10pt; }
+  .moa-row h3 { font-size: 12pt; }
+  .moa-fields { gap: 6pt 12pt; margin-block: 8pt 14pt; }
+  .moa-fields label { font-size: 9pt; gap: 2pt; }
+  .moa-paper {
+    display: block; min-height: 32pt; font-weight: 400; line-height: 1.35;
+    white-space: pre-wrap; overflow-wrap: anywhere; border-bottom: 1px solid var(--line-2);
+  }
+}
